@@ -22,7 +22,12 @@
   <meta name="twitter:description" content="Your Aftermarket Blueprint. See every mod, scan the QR, find the parts.">
   <title id="page-title">Vehicle Profile — BuildBio</title>
   <link rel="canonical" href="https://buildbio.app/vehicle-profile.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
@@ -225,7 +230,7 @@
   <a href="/signup.html" class="mob-cta" id="nav-cta-m">Create Your Free Profile</a>
 </div>
 
-<div id="content">
+<div id="content" role="main">
   <div class="loading-state">Loading vehicle profile...</div>
 </div>
 
@@ -442,7 +447,7 @@ function initials(first, last, username) {
           ${owner?.founder_member ? '<span class="badge badge-founder">Founder</span>' : ''}
           ${owner?.membership_tier === 'apex' ? '<span class="badge badge-founder">APEX</span>' : ''}
         </div>
-        <div class="vehicle-name">${esc(title)}</div>
+        <h1 class="vehicle-name">${esc(title)}</h1>
         ${v.nickname || discName ? '<div class="vehicle-nick">' + (v.nickname ? '<span class="nick-txt">' + esc(v.nickname) + '</span>' : '') + (discName ? '<span class="disc-tag">' + esc(discName) + '</span>' : '') + '</div>' : ''}
         <div class="owner-row">
           <div class="owner-avatar">${esc(ini)}</div>
