@@ -191,7 +191,7 @@
 <div class="form-sec">
   <div class="form-card">
     <!-- FORM STATE -->
-    <form id="contactForm" onsubmit="return handleSubmit(event)">
+    <form id="contactForm" action="mailto:founder@buildbio.app" method="post" enctype="text/plain" onsubmit="return handleSubmit(event)">
       <!-- COPY PENDING FROM 1.2 — form intro paragraph -->
       <p class="form-intro">Fill out the form below and a member of the BuildBio team will get back to you as soon as possible.</p>
 
@@ -216,9 +216,9 @@
     <!-- SUCCESS STATE -->
     <div class="form-success" id="formSuccess">
       <div class="form-success-icon">&#10003;</div>
-      <div class="form-success-title">Message sent</div>
+      <div class="form-success-title">Your email app should have opened</div>
       <!-- COPY PENDING FROM 1.2 — success message body -->
-      <p class="form-success-body">Thanks for reaching out. A member of the BuildBio team will get back to you shortly.</p>
+      <p class="form-success-body">Your message is addressed to founder@buildbio.app. If your email app did not open, write to that address directly. BuildBio replies to every message, usually within a few business days.</p>
     </div>
   </div>
 </div>
@@ -270,6 +270,7 @@
       <a href="/affiliate-disclosure.html" class="flink">Affiliate Disclosure</a>
     </div>
     <div class="fcp">&copy; 2026 BuildBio. All rights reserved.</div>
+    <div class="fcp" style="margin-top:6px">Build data is owner-submitted and not verified by BuildBio.</div>
   </div>
 </footer>
 
