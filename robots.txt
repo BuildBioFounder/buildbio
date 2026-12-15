@@ -1,15 +1,10 @@
 # BuildBio — live as of 2026-10-15 (founder ruling: site live, not yet advertised,
-# organic discovery welcome). The content pages are crawlable. Only the account and
-# auth flow pages, which carry no public content, are kept out of the index.
+# organic discovery welcome). The content pages are crawlable. Account and auth-flow
+# pages carry <meta name="robots" content="noindex,nofollow"> (2026-12-03); they are
+# crawlable so the noindex is seen. Only the dormant teaser and the API are disallowed.
 
 User-agent: *
 Allow: /
-Disallow: /account.html
-Disallow: /login.html
-Disallow: /signup.html
-Disallow: /welcome.html
-Disallow: /password-reset.html
-Disallow: /password-reset-confirm.html
 Disallow: /index.html
 Disallow: /api/
 

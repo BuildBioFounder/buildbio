@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/v/:pid", "destination": "/api/v/:pid" },
     { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" }

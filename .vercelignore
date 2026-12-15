@@ -1,0 +1,7 @@
+# Not served: repo documentation and unreferenced source PNGs (2-3 MB each).
+# Every images/bg/*.png NOT listed here is referenced by a page; keep them.
+docs/
+images/bg/hero-4runner-snow.png
+images/bg/overland-mountain.png
+images/bg/overland-trail.png
+images/bg/tacoma-desert.png
