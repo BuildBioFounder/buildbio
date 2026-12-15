@@ -108,8 +108,9 @@
     .brand-info-r{flex:1;min-width:0}
 
     /* PART CARD */
-    .part-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:10px;transition:border-color .2s}
+    .part-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:10px;transition:border-color .2s;min-height:44px;text-decoration:none;color:inherit}
     .part-card:hover{border-color:rgba(232,93,44,.35)}
+    .part-card:focus-visible{outline:2px solid var(--orange,#E85D2C);outline-offset:2px}
     .part-icon{width:44px;height:44px;border-radius:10px;background:rgba(122,140,80,.1);border:1px solid rgba(122,140,80,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
     .part-info{flex:1;min-width:0}
     .part-name-r{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;text-transform:uppercase;color:var(--text);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -966,12 +967,16 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
         + '</div>';
       results.parts.forEach(p => {
         const pn = p.part_number ? 'Part #' + p.part_number : '';
-        html += '<div class="part-card">'
+        // No part detail page exists, so a part row opens the build finder
+        // (?part=, matched against each build's mod brand / product name).
+        const partTerm = cleanTerm(p.name);
+        const partHref = partTerm ? '/search.html?part=' + encodeURIComponent(partTerm) : '';
+        html += (partHref ? '<a class="part-card" href="' + escapeHtml(partHref) + '" title="Find builds with this part">' : '<div class="part-card">')
           + '<div class="part-icon">&#9881;</div>'
           + '<div class="part-info">'
           + '<div class="part-name-r">' + escapeHtml(p.name) + '</div>'
           + (pn ? '<div class="part-meta-r">' + escapeHtml(pn) + '</div>' : '')
-          + '</div></div>';
+          + '</div>' + (partHref ? '</a>' : '</div>');
       });
       html += '</div>';
     }

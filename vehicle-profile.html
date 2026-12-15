@@ -301,7 +301,7 @@ function initials(first, last, username) {
     return;
   }
 
-  const { data: owner } = await sb.from('profiles').select('*').eq('id', v.owner_id).single();
+  const { data: owner } = await sb.from('profiles').select('id, username, first_name, last_name, location_city, location_state, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
   const { data: mods } = await sb.from('modifications').select('*').eq('vehicle_id', v.id).order('category').order('created_at');
   const { data: scans } = await sb.from('qr_scans').select('id').eq('vehicle_id', v.id).eq('source', 'qr');   // QR scans only; email and shared-link visits carry their own source
   const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);

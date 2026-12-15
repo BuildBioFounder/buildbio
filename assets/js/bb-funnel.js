@@ -13,7 +13,10 @@
      <script src="/assets/js/bb-funnel.js" data-bb-step="start_open"></script>
        fires that step on load. Any page loaded with a marketing code in the
        URL (?src=<code>, also ?from=<code>) also fires scan_landing and keeps
-       the code for the rest of the session.
+       the code for the rest of the session. A code that arrives on top of an
+       existing session (same tab, or the 24 h carry) starts a NEW session:
+       the RPC keeps one row per session and step, so reusing the old session
+       would drop the scan's rows and the code with them (fix 2026-12-14).
      window.bbFunnel.track('signup_submit')  // manual steps
    Never throws, never blocks: every failure is swallowed. */
 (function (root) {
@@ -56,8 +59,10 @@
     var s = ss();
     var id = get(s, 'bb_fs');
     var code = get(s, 'bb_fs_code');
+    var fresh = false;
     if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
       var c = readCarry();
+      fresh = !c;
       id = c ? c.id : newId();
       if (c && c.code && !code) code = c.code;
       set(s, 'bb_fs', id);
@@ -70,7 +75,18 @@
         if (CODE_RE.test(v)) fromUrl = v;
       }
     } catch (e) {}
-    if (fromUrl && !code) code = fromUrl;          // first code of the session wins
+    if (fromUrl && fromUrl !== code && !fresh) {
+      // A marketing code landed on a session that already exists (an earlier
+      // home visit in this tab, or the localStorage carry). That session's
+      // steps are already logged, mostly with no code, and the RPC drops any
+      // repeat of a step, so this scan would leave no attributed row. Start a
+      // new session owned by this code instead.
+      id = newId();
+      code = fromUrl;
+      set(s, 'bb_fs', id);
+      set(s, 'bb_fs_sent', '');
+    }
+    if (fromUrl && !code) code = fromUrl;
     if (code && !CODE_RE.test(code)) code = null;
     if (code) set(s, 'bb_fs_code', code);
     return { id: id, code: code, fromUrl: fromUrl };

@@ -402,7 +402,7 @@ function showMsg(text, type = 'error') {
 
   document.getElementById('display-email').textContent = currentUser.email;
 
-  const { data: p } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+  const { data: p } = await sb.from('profiles').select('id, username, first_name, last_name, bio, location_city, location_state, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', currentUser.id).single();
   if (p) {
     profile = p;
     document.getElementById('display-username').textContent = p.username || '-';
