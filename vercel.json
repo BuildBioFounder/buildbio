@@ -2,7 +2,9 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/v/:pid", "destination": "/api/v/:pid" },
-    { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" }
+    { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" },
+    { "source": "/vehicle/:page([a-z0-9-]+)", "destination": "/vehicle/:page.html" },
+    { "source": "/vehicle/mod/:page([a-z0-9-]+)", "destination": "/vehicle/mod/:page.html" }
   ],
   "redirects": [
     { "source": "/go/:code", "destination": "https://bicmwjtkncjkguumbidq.supabase.co/functions/v1/go/:code", "permanent": false }
