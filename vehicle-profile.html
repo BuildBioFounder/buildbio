@@ -469,6 +469,7 @@ function initials(first, last, username) {
         <div class="mods-count">${modCount} part${modCount !== 1 ? 's' : ''} listed</div>
       </div>
       ${modsHtml}
+      <p class="mods-disclaimer" style="margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--text-muted,#9aa0a6)">Mods listed reflect this owner's personal build. BuildBio does not verify, endorse or warrant any modification. Before buying or installing anything, consult a certified installer and confirm fitment for your vehicle.</p>
     </section>
     ${moreHtml}
   `;
@@ -493,6 +494,7 @@ function initials(first, last, username) {
   <span>&copy; 2026 BuildBio</span>
   <a href="/terms.html">Terms</a>
   <a href="/privacy.html">Privacy</a>
+  <span class="mfoot-note">Build data is owner-submitted and not verified by BuildBio.</span>
 </footer>
 
 <script>
