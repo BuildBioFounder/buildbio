@@ -3,7 +3,7 @@
   "short_name": "BuildBio",
   "description": "Your Aftermarket Blueprint. Every modified vehicle gets its own profile page and one QR code.",
   "id": "/home.html",
-  "start_url": "/home.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
