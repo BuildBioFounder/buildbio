@@ -466,7 +466,7 @@ function showMsg(text, type = 'error') {
 
   // Tier cap: FREE/PLUS = 1, APEX = 3 (mirrors vehicle_cap_for() in the DB,
   // which is what actually enforces it inside create_vehicle).
-  const cap = ((p.membership_tier || 'free').toLowerCase() === 'apex') ? 3 : 1;
+  const cap = (((p && p.membership_tier) || 'free').toLowerCase() === 'apex') ? 3 : 1;
   if ((vehicles || []).length >= cap) {
     document.getElementById('nav-add-vehicle').hidden = true;
     document.getElementById('nav-add-vehicle-m').hidden = true;
