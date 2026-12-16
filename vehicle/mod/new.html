@@ -233,11 +233,12 @@
       </div>
     </div>
     <div class="field">
-      <label for="installer-loc">Installer Location</label>
-      <input type="text" id="installer-loc" placeholder="City, State" autocomplete="off">
+      <label for="installer-loc">Shop Location</label>
+      <input type="text" id="installer-loc" placeholder="City, State" autocomplete="off" aria-describedby="installer-hint">
+      <p id="installer-hint" style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5">The shop name and location show on your build so visitors can find it. If you installed it yourself, the location stays private.</p>
     </div>
     <div class="field">
-      <label for="mod-notes">Notes (optional)</label>
+      <label for="mod-notes">Notes (optional, private)</label>
       <textarea id="mod-notes" placeholder="Install notes, specs, impressions..."></textarea>
     </div>
     <div class="btn-row">

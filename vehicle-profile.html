@@ -280,6 +280,15 @@ function stars(rating, count) {
   return html;
 }
 
+// Public so visitors can find a local shop (founder 2026-12-15). The database blanks shop_location for self-installs.
+function installedBy(m) {
+  const who = (m.installer_name || '').trim();
+  if (!who) return '';
+  const self = /^(self([ -]*install(ed)?)?|me|myself|diy)$/i.test(who);
+  if (/^(n\/?a|none)$/i.test(who)) return '';
+  return '<div class="mod-brand">' + (self ? 'Self-installed' : 'Installed by ' + esc(who) + (m.shop_location ? ' &middot; ' + esc(m.shop_location) : '')) + '</div>';
+}
+
 function initials(first, last, username) {
   if (first && last) return (first[0] + last[0]).toUpperCase();
   if (username) return username.substring(0, 2).toUpperCase();
@@ -292,7 +301,7 @@ function initials(first, last, username) {
     return;
   }
 
-  const { data: v, error: vErr } = await sb.from('vehicles').select('*').eq('id', vehicleId).single();
+  const { data: v, error: vErr } = await sb.from('vehicles').select('id, owner_id, year, make, model, trim, nickname, primary_photo, accuracy_confirmed_date, verified_build_badge, vehicle_public_id, vehicle_status, garage_visibility').eq('id', vehicleId).single();
   if (vErr || !v) {
     document.getElementById('content').innerHTML = '<div class="loading-state">Vehicle not found. <a href="/" class="home-tap" style="color:var(--orange)">Go home</a></div>';
     return;
@@ -303,8 +312,8 @@ function initials(first, last, username) {
     return;
   }
 
-  const { data: owner } = await sb.from('profiles').select('id, username, first_name, last_name, location_city, location_state, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
-  const { data: mods } = await sb.from('modifications').select('*').eq('vehicle_id', v.id).order('category').order('created_at');
+  const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
+  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location').eq('vehicle_id', v.id).order('category').order('created_at');
   const { data: scans } = await sb.from('qr_scans').select('id').eq('vehicle_id', v.id).eq('source', 'qr');   // QR scans only; email and shared-link visits carry their own source
   const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
   const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
@@ -330,10 +339,12 @@ function initials(first, last, username) {
   const title = `${v.year} ${v.make} ${v.model}${v.trim ? ' ' + v.trim : ''}`;
   document.getElementById('page-title').textContent = title + ' — BuildBio';
 
-  // Fresh signups have no first or last name yet; fall back to the username so the hero never reads a bare "by" (live E2E 2026-10-24).
-  const ownerName = (owner ? ((owner.first_name || '') + ' ' + (owner.last_name ? owner.last_name[0] + '.' : '')).trim() : '') || (owner && owner.username) || 'Owner';
-  const location = [owner?.location_city, owner?.location_state].filter(Boolean).join(', ');
-  const ini = owner ? initials(owner.first_name, owner.last_name, owner.username) : 'BB';
+  // Only what the owner typed for the public (R2, ledger 1636). Blank "Owned by" falls back to the username, never to the account's real name.
+  const ownerName = owner?.owned_by || owner?.username || 'Owner';
+  const ownerLine = (owner?.owned_by ? 'Owned by ' : 'by ') + ownerName;
+  const basedIn = owner?.based_in || '';
+  const nameWords = ownerName.replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/);
+  const ini = owner ? initials(nameWords[0], nameWords[1], nameWords[0]) : 'BB';
 
   // generate-qr constructs the profile URL server-side from the vehicle id (the
   // endpoint no longer accepts an arbitrary target). Pass the public id explicitly.
@@ -381,6 +392,7 @@ function initials(first, last, username) {
           <div class="mod-card">
             <div class="mod-name">${esc(m.product_name)}</div>
             <div class="mod-brand">${esc(m.brand) || 'Unknown brand'}${m.part_number ? ' &middot; Part #' + esc(m.part_number) : ''}</div>
+            ${installedBy(m)}
             ${m.ai_spec_description ? '<div class="mod-spec">' + esc(m.ai_spec_description) + '</div>' : ''}
             <div class="mod-bottom">
               ${r.length > 0 ? stars(avg, r.length) : '<span style="font-size:11px;color:var(--text-muted)">No reviews yet</span>'}
@@ -434,7 +446,7 @@ function initials(first, last, username) {
         ${gated ? '<div class="more-gate">Free account to view</div>' : ''}
       </a>`;
     }).join('');
-    const who = esc(owner?.first_name || owner?.username || 'this owner');
+    const who = esc(owner?.owned_by || owner?.username || 'this owner');
     moreHtml = `<section class="more-section"><div class="mods-header"><div class="mods-title">More from ${who}</div><div class="mods-count">${siblings.length} other build${siblings.length !== 1 ? 's' : ''}</div></div><div class="more-grid">${cards}</div></section>`;
   }
 
@@ -453,7 +465,7 @@ function initials(first, last, username) {
         ${v.nickname || discName ? '<div class="vehicle-nick">' + (v.nickname ? '<span class="nick-txt">' + esc(v.nickname) + '</span>' : '') + (discName ? '<span class="disc-tag">' + esc(discName) + '</span>' : '') + '</div>' : ''}
         <div class="owner-row">
           <div class="owner-avatar">${esc(ini)}</div>
-          <span class="owner-name">by ${esc(ownerName)}${location ? ' &middot; ' + esc(location) : ''}</span>
+          <span class="owner-name">${esc(ownerLine)}${basedIn ? ' &middot; Based in ' + esc(basedIn) : ''}</span>
         </div>
         <div class="stats-row">
           <div class="stat"><div class="stat-n">${modCount}</div><div class="stat-l">Mods</div></div>

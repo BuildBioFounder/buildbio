@@ -460,7 +460,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   const initWho = params.get('who') || '';
 
   // Shared columns for every vehicle card. Owner + mod count come in as embeds.
-  const CARD_COLS = 'id, owner_id, year, make, model, trim, nickname, primary_photo, vehicle_public_id, garage_visibility, vehicle_status, created_at, owner:profiles(username), mods:modifications(count)';
+  const CARD_COLS = 'id, owner_id, year, make, model, trim, nickname, primary_photo, vehicle_public_id, garage_visibility, vehicle_status, created_at, owner:public_profiles(username), mods:modifications(count)';
   const PAGE = 24;
 
   /* ---------- input hygiene for PostgREST filter strings ----------
@@ -701,8 +701,8 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     const pat = '%' + term + '%';
     const orStr = ['username'].concat(SOCIALS.map(function (s) { return s[0]; }))
       .map(function (c) { return c + '.ilike.' + pat; }).join(',');
-    const { data: people, error: pErr } = await sb.from('profiles')
-      .select('id, username, first_name, social_instagram, social_x, social_youtube, social_tiktok, social_facebook')
+    const { data: people, error: pErr } = await sb.from('public_profiles')
+      .select('id, username, owned_by, social_instagram, social_x, social_youtube, social_tiktok, social_facebook')
       .or(orStr).limit(20);
     if (seq !== whoSeq) return;
     const list = pErr ? [] : (people || []);
@@ -723,7 +723,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     // Owners with public builds first, then the rest.
     list.sort(function (a, b) { return (byOwner[b.id] ? 1 : 0) - (byOwner[a.id] ? 1 : 0); });
     section.innerHTML = list.map(function (p) {
-      const display = p.first_name || p.username || 'BuildBio member';
+      const display = p.owned_by || p.username || 'BuildBio member';
       const handles = [];
       if (p.username) handles.push('<span>@' + escapeHtml(p.username) + '</span>');
       SOCIALS.forEach(function (s) {

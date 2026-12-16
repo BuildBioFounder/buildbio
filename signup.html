@@ -775,7 +775,7 @@ usernameInput.addEventListener('input', () => {
   usernameHint.textContent = 'Checking availability...';
   usernameHint.className = 'field-hint checking';
   usernameTimer = setTimeout(async () => {
-    const { data, error } = await sb.from('profiles').select('username').ilike('username', val).limit(1);
+    const { data, error } = await sb.from('public_profiles').select('username').ilike('username', val).limit(1);
     if (error) { usernameHint.textContent = ''; return; }
     if (data.length > 0) {
       usernameHint.textContent = 'Username taken';
