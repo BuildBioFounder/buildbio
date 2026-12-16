@@ -382,6 +382,12 @@
       </div>
     </div>
     <div class="field">
+      <label class="field-label" for="v-vin">VIN <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif">(optional, private)</span></label>
+      <input type="text" id="v-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="17 characters on most vehicles" aria-describedby="vin-hint vin-err">
+      <p class="field-hint" id="vin-hint">Never shown to visitors. It helps BuildBio spot duplicate profiles.</p>
+      <p class="field-hint" id="vin-err" role="alert" style="color:#f07070" hidden></p>
+    </div>
+    <div class="field">
       <div class="field-label" id="disc-label">What kind of build is it? <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif">(optional)</span></div>
       <div class="disc-chips" id="discChips" role="radiogroup" aria-labelledby="disc-label"></div>
     </div>
@@ -552,7 +558,7 @@
 </footer>
 
 <script src="/assets/js/bb-funnel.js" data-bb-step="start_open"></script>
-<script src="/assets/js/bb-draft.js"></script>
+<script src="/assets/js/bb-draft.js?v=20261216"></script>
 <script>
 (function(){
   // Vehicle data
@@ -885,7 +891,14 @@
 
   // Stepper
   var current=1;
+  function vinOk(){
+    var el=document.getElementById('v-vin'),err=document.getElementById('vin-err'),bad=BBDraft.vinProblem(el.value);
+    err.textContent=bad;err.hidden=!bad;
+    if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+    return !bad;
+  }
   window.goStep=function(n){
+    if(current===1&&n>1&&!vinOk()){document.getElementById('v-vin').focus();return;}
     current=n;
     document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
     document.getElementById('step'+n).classList.add('active');
@@ -1043,6 +1056,7 @@
         model:document.getElementById('v-model').value,
         trim:document.getElementById('v-trim').value.trim(),
         color:document.getElementById('v-color').value.trim(),
+        vin:BBDraft.cleanVin(document.getElementById('v-vin').value),
         discipline:selectedDiscipline||''
       },
       photo:profilePhoto?{dataUrl:profilePhoto,name:profilePhotoName||'photo.jpg'}:null,
@@ -1114,6 +1128,7 @@
     }
     document.getElementById('v-trim').value=v.trim||'';
     document.getElementById('v-color').value=v.color||'';
+    document.getElementById('v-vin').value=v.vin||'';
     setDiscipline(v.discipline||'');
 
     if(d.photo&&d.photo.dataUrl){profilePhoto=d.photo.dataUrl;profilePhotoName=d.photo.name||'photo.jpg';showThumb();}
