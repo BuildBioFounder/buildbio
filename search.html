@@ -460,7 +460,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   const initWho = params.get('who') || '';
 
   // Shared columns for every vehicle card. Owner + mod count come in as embeds.
-  const CARD_COLS = 'id, owner_id, year, make, model, trim, nickname, primary_photo, vehicle_public_id, garage_visibility, vehicle_status, created_at, owner:public_profiles(username), mods:modifications(count)';
+  const CARD_COLS = 'id, owner_id, year, make, model, trim, nickname, primary_photo, vehicle_public_id, garage_visibility, vehicle_status, created_at, owner:public_profiles(username), mods:modifications(id)';
   const PAGE = 24;
 
   /* ---------- input hygiene for PostgREST filter strings ----------
@@ -648,7 +648,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   // Card for one vehicle row. Every DB value is escaped; the photo only renders from our own storage host (CSP img-src).
   function buildCardHtml(v) {
     const name = [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ');
-    const count = (v.mods && v.mods[0] && typeof v.mods[0].count === 'number') ? v.mods[0].count : null;
+    const count = Array.isArray(v.mods) ? v.mods.length : null;
     const owner = v.owner && v.owner.username ? v.owner.username : '';
     const href = v.vehicle_public_id ? '/v/' + encodeURIComponent(v.vehicle_public_id) : '/vehicle-profile.html?id=' + encodeURIComponent(v.id);
     let photo = '<div class="build-ph">No photo yet</div>';
