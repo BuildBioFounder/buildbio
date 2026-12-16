@@ -280,6 +280,15 @@ function stars(rating, count) {
   return html;
 }
 
+// Public so visitors can find a local shop (founder 2026-12-15). The database blanks shop_location for self-installs.
+function installedBy(m) {
+  const who = (m.installer_name || '').trim();
+  if (!who) return '';
+  const self = /^(self([ -]*install(ed)?)?|me|myself|diy)$/i.test(who);
+  if (/^(n\/?a|none)$/i.test(who)) return '';
+  return '<div class="mod-brand">' + (self ? 'Self-installed' : 'Installed by ' + esc(who) + (m.shop_location ? ' &middot; ' + esc(m.shop_location) : '')) + '</div>';
+}
+
 function initials(first, last, username) {
   if (first && last) return (first[0] + last[0]).toUpperCase();
   if (username) return username.substring(0, 2).toUpperCase();
@@ -304,7 +313,7 @@ function initials(first, last, username) {
   }
 
   const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
-  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description').eq('vehicle_id', v.id).order('category').order('created_at');
+  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location').eq('vehicle_id', v.id).order('category').order('created_at');
   const { data: scans } = await sb.from('qr_scans').select('id').eq('vehicle_id', v.id).eq('source', 'qr');   // QR scans only; email and shared-link visits carry their own source
   const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
   const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
@@ -383,6 +392,7 @@ function initials(first, last, username) {
           <div class="mod-card">
             <div class="mod-name">${esc(m.product_name)}</div>
             <div class="mod-brand">${esc(m.brand) || 'Unknown brand'}${m.part_number ? ' &middot; Part #' + esc(m.part_number) : ''}</div>
+            ${installedBy(m)}
             ${m.ai_spec_description ? '<div class="mod-spec">' + esc(m.ai_spec_description) + '</div>' : ''}
             <div class="mod-bottom">
               ${r.length > 0 ? stars(avg, r.length) : '<span style="font-size:11px;color:var(--text-muted)">No reviews yet</span>'}
