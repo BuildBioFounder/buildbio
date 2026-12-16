@@ -256,7 +256,7 @@ function setLoading(btn, loading) {
   // member from filling in a form that cannot submit.
   {
     const [{ data: prof }, { count }] = await Promise.all([
-      sb.from('profiles').select('membership_tier').eq('id', currentUser.id).maybeSingle(),
+      sb.rpc('get_my_profile').maybeSingle(),
       sb.from('vehicles').select('id', { count: 'exact', head: true }).eq('owner_id', currentUser.id),
     ]);
     const cap = ((prof?.membership_tier || 'free').toLowerCase() === 'apex') ? 3 : 1;
