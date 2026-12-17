@@ -145,6 +145,7 @@
     .mod-owner p { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; overflow-wrap: anywhere; }
     .mod-owner p.mod-err { color: #f07070; margin: 12px 0 0; }
     .mod-remove-yes { background: var(--red); color: #fff; font-size: 13px; padding: 8px 12px; }
+    .mod-locked { font-size: 13px; line-height: 1.5; color: var(--text-muted); margin: 0; }
     .mod-removed { font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; outline: none; }
     .buy-now-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: var(--orange); color: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: opacity 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
     .buy-now-btn:hover { opacity: 0.88; }
@@ -294,12 +295,18 @@ function installedBy(m) {
   if (!who) return '';
   const self = /^(self([ -]*install(ed)?)?|me|myself|diy)$/i.test(who);
   if (/^(n\/?a|none)$/i.test(who)) return '';
-  return '<div class="mod-brand">' + (self ? 'Self-installed' : 'Installed by ' + esc(who) + (m.shop_location ? ' &middot; ' + esc(m.shop_location) : '')) + '</div>';
+  return '<div class="mod-brand">' + (self ? 'Self-installed' : 'Installed by ' + esc(who) + (m.shop_location ? ' &middot; ' + esc(m.shop_location) : '') + ' <span style="opacity:.7">&middot; not verified by BuildBio</span>') + '</div>';
 }
 
 // Edit and Remove for the owner. Hiding them from everyone else is only cosmetic:
 // the database's owner policies decide who can change a mod.
 function ownerControls(m, vid, reviewCount) {
+  // Founder 2026-12-17: a saved mod cannot be edited, removed or replaced for 30 days. The database enforces it.
+  const unlocks = new Date(new Date(m.created_at).getTime() + 30 * 864e5);
+  if (unlocks > new Date()) {
+    return '<div class="mod-owner"><p class="mod-locked">Locked until ' + unlocks.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+      '. A saved mod cannot be edited or removed for 30 days.</p></div>';
+  }
   return `<div class="mod-owner">
     <div class="mod-owner-row mod-controls">
       <a class="btn btn-ghost" href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(vid)}&mod=${encodeURIComponent(m.id)}" aria-label="Edit ${esc(m.product_name)}">Edit</a>
@@ -351,7 +358,7 @@ function initials(first, last, username) {
   }
 
   const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
-  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location').eq('vehicle_id', v.id).or('status.is.null,status.neq.removed').order('category').order('created_at');
+  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location, created_at').eq('vehicle_id', v.id).or('status.is.null,status.neq.removed').order('category').order('created_at');
   const { data: scanTotal } = await sb.rpc('vehicle_scan_count', { p_vehicle_id: v.id });   // total only: scan rows are readable by the owner alone
   const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
   const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
@@ -376,6 +383,12 @@ function initials(first, last, username) {
 
   const title = `${v.year} ${v.make} ${v.model}${v.trim ? ' ' + v.trim : ''}`;
   document.getElementById('page-title').textContent = title + ' — BuildBio';
+  // Each public build is its own page for search engines; a Private Garage build stays out (founder 2026-12-17, ledger 1650).
+  document.querySelector('link[rel="canonical"]').href = 'https://buildbio.app/vehicle-profile.html?id=' + encodeURIComponent(v.id);
+  if (v.garage_visibility !== 'public' || v.vehicle_status === 'stolen') {
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
+    document.head.appendChild(robots);
+  }
 
   // Only what the owner typed for the public (R2, ledger 1636). Blank "Owned by" falls back to the username, never to the account's real name.
   const ownerName = owner?.owned_by || owner?.username || 'Owner';

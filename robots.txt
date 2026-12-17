@@ -9,3 +9,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://buildbio.app/sitemap.xml
+Sitemap: https://buildbio.app/sitemap-builds.xml

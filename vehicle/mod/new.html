@@ -118,6 +118,9 @@
     .editing .edit-only.cat-now { display: flex; }
     .editing .page-title { margin-bottom: 20px; }
     .edit-note { font-size: 13px; line-height: 1.5; color: var(--text-muted); margin-bottom: 16px; }
+    .confirm-row { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--text-dim); margin: 4px 0 18px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+    .confirm-row input { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--orange); }
+    .confirm-row strong { color: var(--text); font-weight: 500; }
     .editing .edit-note[hidden] { display: none; }
     .field input:disabled, .field textarea:disabled { opacity: 0.55; }
 
@@ -257,12 +260,27 @@
     <div class="field">
       <label for="installer-loc">Shop Location</label>
       <input type="text" id="installer-loc" placeholder="City, State" maxlength="200" autocomplete="off" aria-describedby="installer-hint">
-      <p id="installer-hint" style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5">The shop name and location show on your build so visitors can find it. If you installed it yourself, the location stays private.</p>
+      <p id="installer-hint" style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5">The shop name and location show on your build so visitors can find it. If you installed it yourself, the location stays private. BuildBio does not verify installer details, and your build says so.</p>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="installer-web">Shop Website (optional)</label>
+        <input type="url" id="installer-web" placeholder="shopname.com" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url">
+      </div>
+      <div class="field">
+        <label for="installer-phone">Shop Phone (optional)</label>
+        <input type="tel" id="installer-phone" placeholder="(805) 555-0100" maxlength="25" autocomplete="off" inputmode="tel">
+      </div>
     </div>
     <div class="field">
       <label for="mod-notes">Notes (optional, private)</label>
       <textarea id="mod-notes" maxlength="4000" placeholder="Install notes, specs, impressions..."></textarea>
     </div>
+    <p class="edit-note" id="lock-note" hidden></p>
+    <label class="confirm-row add-only" for="confirm-accurate">
+      <input type="checkbox" id="confirm-accurate">
+      <span>I confirm this mod is on my vehicle and these details are accurate. <strong>A saved mod cannot be edited, removed or replaced for 30 days.</strong></span>
+    </label>
     <div class="btn-row">
       <button class="btn btn-ghost" onclick="goStep(3)" id="btn-back-4">Back</button>
       <a class="btn btn-ghost" id="btn-cancel-edit" hidden>Cancel</a>
@@ -347,19 +365,49 @@ function goStep(n) {
 // this page could not show them is never overwritten.
 const EDIT_FIELDS = {
   'brand-custom': 'brand', 'part-name': 'product_name', 'part-number': 'part_number', 'install-date': 'date_installed',
-  'installer-name': 'installer_name', 'installer-loc': 'installer_location', 'mod-notes': 'notes'
+  'installer-name': 'installer_name', 'installer-loc': 'installer_location', 'mod-notes': 'notes',
+  'installer-web': 'installer_website', 'installer-phone': 'installer_phone'
 };
+
+// ---- Rules the database enforces too (founder 2026-12-17) ----
+const LOCK_DAYS = 30;   // a saved mod cannot be edited, removed or replaced for 30 days
+const say = (text, type = 'error') => {
+  const el = document.getElementById('save-msg');
+  el.textContent = text; el.className = 'msg ' + type + ' show';
+};
+const cleanWeb = v => (v && !/^https?:\/\//i.test(v) ? 'https://' + v : v);
+// Turns the database's refusals into plain words. null = not one of ours.
+function friendly(error) {
+  const m = (error && error.message) || '';
+  if (m.startsWith('MOD_LOCKED')) return m.replace('MOD_LOCKED: a', 'A');
+  if (m.startsWith('BLOCKED_WORDS')) return 'Please remove the offensive language to save this.';
+  if (m.includes('installer_website_chk')) return 'That website does not look right. Example: shopname.com';
+  if (m.includes('installer_phone_chk')) return 'That phone number does not look right. Example: (805) 555-0100';
+  return null;
+}
+// Checks the optional shop contact and the wording before anything is sent. Returns false after telling the member why.
+async function okToSave(v) {
+  if (v.installer_website && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v.installer_website)) { say('That website does not look right. Example: shopname.com'); return false; }
+  if (v.installer_phone && !/^\+?\(?[0-9][0-9 ().-]{5,24}$/.test(v.installer_phone)) { say('That phone number does not look right. Example: (805) 555-0100'); return false; }
+  const text = [v.brand, v.product_name, v.installer_name, v.installer_location, v.notes].filter(Boolean).join(' | ');
+  if (text) {
+    const { data: clean, error } = await sb.rpc('text_is_clean', { p_text: text });
+    if (!error && clean === false) { say('Please remove the offensive language to save this.'); return false; }
+  }
+  return true;
+}
 let editStart = null;   // form values as loaded
 
 function readForm() {
   const now = { category: selectedCategory ? selectedCategory.name : '' };
   for (const [id, col] of Object.entries(EDIT_FIELDS)) now[col] = document.getElementById(id).value.trim();
+  now.installer_website = cleanWeb(now.installer_website);
   return now;
 }
 
 async function loadModForEdit() {
   const [{ data: m, error }, { data: revs, error: revErr }, { data: mine, error: mineErr }] = await Promise.all([
-    sb.from('modifications').select('id, category, brand, product_name, part_number, date_installed, installer_name, shop_location, status')
+    sb.from('modifications').select('id, category, brand, product_name, part_number, date_installed, installer_name, shop_location, status, created_at')
       .eq('id', modId).eq('vehicle_id', vehicleId).maybeSingle(),
     sb.from('reviews').select('modification_id').eq('modification_id', modId).limit(1),
     // notes and the raw shop location are withheld from every SELECT; only the owner gets them back, through this function.
@@ -378,10 +426,11 @@ async function loadModForEdit() {
   set('install-date', m.date_installed); set('installer-name', m.installer_name);
   set('installer-loc', own ? own.installer_location : m.shop_location);
   set('mod-notes', own ? own.notes : '');
+  set('installer-web', own ? own.installer_website : ''); set('installer-phone', own ? own.installer_phone : '');
 
   if (!own) {
     console.error('private mod fields unavailable:', mineErr);
-    lock('mod-notes');
+    lock('mod-notes'); lock('installer-web'); lock('installer-phone');
     // A self-install's location is hidden. Renaming the installer would publish it unseen, so both stay locked.
     if (!m.shop_location) { lock('installer-name'); lock('installer-loc'); }
     document.getElementById('private-note').hidden = false;
@@ -397,6 +446,15 @@ async function loadModForEdit() {
   cancel.hidden = false;
   document.getElementById('btn-back-4').hidden = true;
   document.getElementById('submit-label').textContent = 'Save Changes';
+  const unlocks = new Date(new Date(m.created_at).getTime() + LOCK_DAYS * 864e5);
+  if (unlocks > new Date()) {
+    // The database refuses the save anyway; say so before the member types anything.
+    Object.keys(EDIT_FIELDS).concat('btn-cat-change', 'btn-submit').forEach(lock);
+    const note = document.getElementById('lock-note');
+    note.textContent = 'A saved mod cannot be edited, removed or replaced for ' + LOCK_DAYS + ' days. This one unlocks on ' +
+      unlocks.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. If something is wrong, email support@buildbio.app.';
+    note.hidden = false;
+  }
   editStart = readForm();
   document.body.classList.add('ready');
 }
@@ -405,15 +463,12 @@ document.getElementById('btn-cat-change').addEventListener('click', () => docume
 
 async function saveEdit() {
   if (!editStart) return;
-  const say = (text, type = 'error') => {
-    const el = document.getElementById('save-msg');
-    el.textContent = text; el.className = 'msg ' + type + ' show';
-  };
   const now = readForm();
   if (!now.product_name) return say('Product name is required.');
   const changes = {};
   for (const col of Object.keys(now)) if (now[col] !== editStart[col]) changes[col] = now[col] || null;
   if (!Object.keys(changes).length) return say('Nothing has changed yet.');
+  if (!(await okToSave(changes))) return;
 
   const btn = document.getElementById('btn-submit');
   btn.disabled = true; btn.classList.add('loading');
@@ -424,7 +479,7 @@ async function saveEdit() {
   if (error || !data || data.length !== 1) {
     btn.disabled = false;
     console.error('mod update failed:', error || 'no row updated');
-    return say('Could not save your changes. Please try again.');
+    return say(friendly(error) || 'Could not save your changes. Please try again.');
   }
   say('Changes saved.', 'success');
   setTimeout(() => { window.location.href = `/vehicle-profile.html?id=${encodeURIComponent(vehicleId)}#mods`; }, 1000);
@@ -521,24 +576,30 @@ document.getElementById('btn-submit').addEventListener('click', async () => {
   const productName = document.getElementById('part-name').value.trim();
   if (!productName) return showMsg('Product name is required.');
   if (!selectedCategory) return showMsg('Please select a category.');
+  if (!document.getElementById('confirm-accurate').checked) return say('Please tick the box to confirm this mod is on your vehicle and the details are accurate.');
 
-  const btn = document.getElementById('btn-submit');
-  btn.disabled = true; btn.classList.add('loading');
-
-  const { error } = await sb.from('modifications').insert({
+  const val = id => document.getElementById(id).value.trim() || null;
+  const row = {
     vehicle_id: vehicleId,
     category: selectedCategory.name,
     brand: selectedBrand?.name || null,
     product_name: productName,
-    part_number: document.getElementById('part-number').value.trim() || null,
+    part_number: val('part-number'),
     date_installed: document.getElementById('install-date').value || null,
-    installer_name: document.getElementById('installer-name').value.trim() || null,
-    installer_location: document.getElementById('installer-loc').value.trim() || null,
-    notes: document.getElementById('mod-notes').value.trim() || null
-  });
+    installer_name: val('installer-name'),
+    installer_location: val('installer-loc'),
+    installer_website: cleanWeb(val('installer-web')),
+    installer_phone: val('installer-phone'),
+    notes: val('mod-notes')
+  };
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true; btn.classList.add('loading');
+  if (!(await okToSave(row))) { btn.disabled = false; btn.classList.remove('loading'); return; }
+
+  const { error } = await sb.from('modifications').insert(row);
 
   btn.disabled = false; btn.classList.remove('loading');
-  if (error) return showMsg(error.message);
+  if (error) return say(friendly(error) || error.message);
 
   showMsg('Modification added!', 'success');
   setTimeout(() => { window.location.href = `/vehicle-profile.html?id=${encodeURIComponent(vehicleId)}`; }, 1500);

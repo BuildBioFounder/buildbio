@@ -2,6 +2,7 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/v/:pid", "destination": "/api/v/:pid" },
+    { "source": "/sitemap-builds.xml", "destination": "/api/sitemap-builds" },
     { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" },
     { "source": "/vehicle/:page([a-z0-9-]+)", "destination": "/vehicle/:page.html" },
     { "source": "/vehicle/mod/:page([a-z0-9-]+)", "destination": "/vehicle/mod/:page.html" }

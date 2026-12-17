@@ -140,7 +140,7 @@
     .sec-h2{font-family:'Barlow Condensed',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:700;text-transform:uppercase;line-height:1.05;text-align:center;margin-bottom:52px}
     .sec-h2 em{font-style:normal;color:var(--orange)}
     .how-g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:var(--max);margin:0 auto}
-    .how-c{background:rgba(13,13,13,0.50);border:1px solid rgba(58,58,58,0.6);border-radius:14px;padding:30px 26px;transition:border-color .2s;backdrop-filter:blur(6px)}.how-c:hover{border-color:rgba(232,93,44,.4)}
+    .how-c{background:rgba(13,13,13,0.50);border:1px solid rgba(58,58,58,0.6);border-radius:14px;padding:30px 26px;transition:border-color .2s;backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;text-align:center}.how-c:hover{border-color:rgba(232,93,44,.4)}
     .how-n{font-family:'Barlow Condensed',sans-serif;font-size:44px;font-weight:700;color:rgba(232,93,44,.18);line-height:1;margin-bottom:14px}
     .how-t{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;color:var(--text);margin-bottom:8px;letter-spacing:.2px}
     .how-b{font-size:14px;color:var(--muted);line-height:1.7}
@@ -358,17 +358,15 @@
   <div class="how-g">
     <div class="how-c"><div class="how-n">01</div><div class="how-t">Full mod database</div><div class="how-b">Every part, every spec, every brand. Searchable and organized by category. No more hunting through comment sections.</div></div>
     <div class="how-c"><div class="how-n">02</div><div class="how-t">Dynamic QR codes</div><div class="how-b">Add new mods anytime. Your QR code never changes and never needs reprinting.</div></div>
-    <div class="how-c"><div class="how-n">03</div><div class="how-t">Revenue share (APEX — coming soon)</div></div>
+    <div class="how-c"><div class="how-n">03</div><div class="how-t">Revenue share (APEX — coming soon)</div><div class="how-b">Earn a share when visitors buy parts through your profile. Opens with APEX membership.</div></div>
     <div class="how-c"><div class="how-n">04</div><div class="how-t">Accuracy confirmation (coming soon)</div><div class="how-b">Owners will confirm their build is current every 90 days, so visitors know they are seeing verified, up-to-date information.</div></div>
     <div class="how-c"><div class="how-n">05</div><div class="how-t">Recall alerts (coming soon)</div><div class="how-b">Automatic NHTSA recall notifications for any part on your profile, so you know about safety issues the moment they are announced.</div></div>
     <div class="how-c"><div class="how-n">06</div><div class="how-t">Peer reviews (coming soon)</div><div class="how-b">Real owners rating real parts: feedback from people who have installed and run the same mods on the same vehicle.</div></div>
   </div>
 </section>
 
-<!-- IMAGE BAND 1 — Desert / Forest / Canyon / Beach off-road -->
-<div class="img-band">
-  <div class="img-band-img" style="background-image:url('/assets/band-overlanding.jpg');background-position:center 40%"></div>
-  <div class="img-band-overlay"></div>
+<!-- BAND 1: black. Sections alternate picture, black, picture, black down the page (founder 2026-12-17, ledger 1653). -->
+<div class="img-band" style="background:#000">
   <div class="img-band-content">
     <div class="img-band-label">Your build goes everywhere</div>
     <div class="img-band-text">Roads. Mountains. Desert. Snow.<br>Beaches. Trails.<br><em>Your build tells the story.</em></div>
@@ -463,14 +461,14 @@
           <div class="pfi"><span class="pfx">✗</span> <span style="color:var(--dim)">Scan analytics</span></div>
         </div>
       </div>
-      <a href="/pricing.html#notify-plus" class="pbtn pbo">Click here: be first to know when PLUS&nbsp;opens</a>
+      <a href="/pricing.html#notify-plus" class="pbtn pbo">Notify Me When PLUS&nbsp;Opens</a>
       <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;text-align:center">Nothing to pay today. Billing starts only when PLUS opens: monthly on the 1st, founding rate locked for early accounts.</div>
     </div>
     <div class="pc">
       <div class="pn">APEX <span class="coming-pill">COMING SOON</span></div>
       <div class="po">$24.99/mo standard</div>
       <div class="pp"><sup>$</sup>19<span>.99/mo</span></div>
-      <div class="pnote">Price Locked In for 3 Years!</div>
+      <div class="pnote">Price Locked In for 1 Year!</div>
       <div class="pdiv"></div>
       <div class="pf">
         <div class="pfi"><span class="pfc">✓</span> 3 vehicle profiles</div>
@@ -484,7 +482,7 @@
           <div class="pfi"><span class="pfc">✓</span> Verified Build badge</div>
         </div>
       </div>
-      <a href="/pricing.html#notify-apex" class="pbtn pbo">Click here: be first to know when APEX&nbsp;opens</a>
+      <a href="/pricing.html#notify-apex" class="pbtn pbo">Notify Me When APEX&nbsp;Opens</a>
       <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;text-align:center">Nothing to pay today. Billing starts only when APEX opens: monthly on the 1st, founding rate locked for early accounts.</div>
     </div>
   </div>
