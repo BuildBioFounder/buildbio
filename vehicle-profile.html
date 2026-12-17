@@ -138,6 +138,14 @@
     .mod-actions { display: flex; gap: 6px; }
     .mod-btn { font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--olive); color: var(--olive-light); background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s, color 0.15s; min-height: 44px; display: inline-flex; align-items: center; }
     .mod-btn:hover { background: rgba(92,107,58,0.15); color: #fff; }
+    /* Owner-only controls on each mod card */
+    .mod-owner { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+    .mod-owner-row { display: flex; gap: 8px; }
+    .mod-owner-row > * { flex: 1 1 0; max-width: 180px; }
+    .mod-owner p { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; overflow-wrap: anywhere; }
+    .mod-owner p.mod-err { color: #f07070; margin: 12px 0 0; }
+    .mod-remove-yes { background: var(--red); color: #fff; font-size: 13px; padding: 8px 12px; }
+    .mod-removed { font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; outline: none; }
     .buy-now-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: var(--orange); color: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: opacity 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
     .buy-now-btn:hover { opacity: 0.88; }
     /* Coming Soon: visibly muted (no live purchasing yet) but still tappable so
@@ -289,6 +297,36 @@ function installedBy(m) {
   return '<div class="mod-brand">' + (self ? 'Self-installed' : 'Installed by ' + esc(who) + (m.shop_location ? ' &middot; ' + esc(m.shop_location) : '')) + '</div>';
 }
 
+// Edit and Remove for the owner. Hiding them from everyone else is only cosmetic:
+// the database's owner policies decide who can change a mod.
+function ownerControls(m, vid, reviewCount) {
+  return `<div class="mod-owner">
+    <div class="mod-owner-row mod-controls">
+      <a class="btn btn-ghost" href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(vid)}&mod=${encodeURIComponent(m.id)}" aria-label="Edit ${esc(m.product_name)}">Edit</a>
+      <button type="button" class="btn btn-ghost mod-remove" aria-label="Remove ${esc(m.product_name)}">Remove</button>
+    </div>
+    <div class="mod-confirm" role="group" aria-label="Confirm removal" hidden>
+      <p>Remove ${esc(m.product_name)} from your build? It comes off your public page. BuildBio keeps a private record of it${reviewCount ? ', and its reviews are kept' : ''}.</p>
+      <div class="mod-owner-row">
+        <button type="button" class="btn btn-ghost mod-remove-no">Cancel</button>
+        <button type="button" class="btn mod-remove-yes">Remove mod</button>
+      </div>
+      <p class="mod-err" role="alert" hidden></p>
+    </div>
+  </div>`;
+}
+
+// Removing marks the row, it never deletes it: reviews hang off the mod (a delete
+// would take them with it) and removed_date starts the 24-month review window
+// (ledger 534, 1482). RLS turns a refused update into "no rows", hence the count.
+async function removeMod(id) {
+  const { data, error } = await sb.from('modifications')
+    .update({ status: 'removed', removed_date: new Date().toLocaleDateString('en-CA') })
+    .eq('id', id).select('id');
+  if (error) console.error('mod removal failed:', error);
+  return !error && !!data && data.length === 1;
+}
+
 function initials(first, last, username) {
   if (first && last) return (first[0] + last[0]).toUpperCase();
   if (username) return username.substring(0, 2).toUpperCase();
@@ -313,12 +351,12 @@ function initials(first, last, username) {
   }
 
   const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
-  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location').eq('vehicle_id', v.id).order('category').order('created_at');
+  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location').eq('vehicle_id', v.id).or('status.is.null,status.neq.removed').order('category').order('created_at');
   const { data: scanTotal } = await sb.rpc('vehicle_scan_count', { p_vehicle_id: v.id });   // total only: scan rows are readable by the owner alone
   const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
   const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
   const scanCount = Number(scanTotal) || 0;
-  const modCount = mods ? mods.length : 0;
+  let modCount = mods ? mods.length : 0;
 
   // Get reviews for all mods
   const modIds = (mods || []).map(m => m.id);
@@ -389,7 +427,7 @@ function initials(first, last, username) {
         // fires trackComingSoon — no DB value ever lands in an inline handler.
         const buyBtn = `<button type="button" class="buy-now-btn coming-soon" data-brand="${esc(m.brand||'')}" data-product="${esc(m.product_name||'')}" data-vehicle="${esc(v.id)}">Buy Now &middot; Coming Soon</button>`;
         modsHtml += `
-          <div class="mod-card">
+          <div class="mod-card" data-mod="${esc(m.id)}">
             <div class="mod-name">${esc(m.product_name)}</div>
             <div class="mod-brand">${esc(m.brand) || 'Unknown brand'}${m.part_number ? ' &middot; Part #' + esc(m.part_number) : ''}</div>
             ${installedBy(m)}
@@ -401,6 +439,7 @@ function initials(first, last, username) {
                 <button class="mod-btn" onclick="alert('Reviews launching soon. First-Hand Only reviews require part ownership.')">Leave a review</button>
               </div>
             </div>
+            ${isOwner ? ownerControls(m, v.id, r.length) : ''}
           </div>`;
       }
     }
@@ -468,7 +507,7 @@ function initials(first, last, username) {
           <span class="owner-name">${esc(ownerLine)}${basedIn ? ' &middot; Based in ' + esc(basedIn) : ''}</span>
         </div>
         <div class="stats-row">
-          <div class="stat"><div class="stat-n">${modCount}</div><div class="stat-l">Mods</div></div>
+          <div class="stat"><div class="stat-n" id="stat-mods">${modCount}</div><div class="stat-l">Mods</div></div>
           <div class="stat"><div class="stat-n">${scanCount.toLocaleString()}</div><div class="stat-l">Scans</div></div>
           ${totalReviews > 0 ? '<div class="stat"><div class="stat-n">' + avgRating.toFixed(1) + '</div><div class="stat-l">Rating</div></div>' : ''}
         </div>
@@ -482,10 +521,10 @@ function initials(first, last, username) {
       </div>
     </section>
     <div class="divider"></div>
-    <section class="mods-section">
+    <section class="mods-section" id="mods" style="scroll-margin-top:58px">
       <div class="mods-header">
         <div class="mods-title">Modifications</div>
-        <div class="mods-count">${modCount} part${modCount !== 1 ? 's' : ''} listed</div>
+        <div class="mods-count" id="mods-count">${modCount} part${modCount !== 1 ? 's' : ''} listed</div>
       </div>
       ${modsHtml}
       <p class="mods-disclaimer" style="margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--text-muted,#9aa0a6)">Mods listed reflect this owner's personal build. BuildBio does not verify, endorse or warrant any modification. Before buying or installing anything, consult a certified installer and confirm fitment for your vehicle.</p>
@@ -500,6 +539,41 @@ function initials(first, last, username) {
     const btn = e.target.closest('.buy-now-btn');
     if (btn) trackComingSoon(btn.dataset.brand, btn.dataset.product, btn.dataset.vehicle);
   });
+
+  if (isOwner) {
+    document.getElementById('content').addEventListener('click', async e => {
+      const card = e.target.closest('.mod-card[data-mod]');
+      const btn = e.target.closest('button');
+      if (!card || !btn) return;
+      const controls = card.querySelector('.mod-controls'), ask = card.querySelector('.mod-confirm');
+      const err = card.querySelector('.mod-err');
+      if (btn.matches('.mod-remove')) {
+        controls.hidden = true; err.hidden = true; ask.hidden = false;
+        card.querySelector('.mod-remove-no').focus();
+      } else if (btn.matches('.mod-remove-no')) {
+        ask.hidden = true; controls.hidden = false;
+        card.querySelector('.mod-remove').focus();
+      } else if (btn.matches('.mod-remove-yes')) {
+        const buttons = ask.querySelectorAll('button');
+        buttons.forEach(b => { b.disabled = true; });
+        err.hidden = true;
+        const ok = await removeMod(card.dataset.mod).catch(() => false);
+        buttons.forEach(b => { b.disabled = false; });
+        if (!ok) { err.textContent = 'Could not remove this mod. Please try again.'; err.hidden = false; return; }
+        const note = document.createElement('div');
+        note.className = 'mod-card mod-removed';
+        note.tabIndex = -1;
+        note.textContent = card.querySelector('.mod-name').textContent + ' was removed from your build.';
+        card.replaceWith(note);
+        note.focus();
+        modCount--;
+        document.getElementById('stat-mods').textContent = modCount;
+        document.getElementById('mods-count').textContent = modCount + ' part' + (modCount !== 1 ? 's' : '') + ' listed';
+      }
+    });
+    // "Edit Mods" on the account page links to #mods, which did not exist at load.
+    if (location.hash === '#mods') document.getElementById('mods').scrollIntoView();
+  }
 
   // Scan recording REMOVED 2026-08-13 (ChatGPT-audit G-02, founder-authorized):
   // the QR resolver (api/v/[pid].js) is the SINGLE authoritative qr_scans
