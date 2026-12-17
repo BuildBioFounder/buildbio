@@ -848,34 +848,25 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   }
 
   async function searchVehiclesByCategory(categorySlug) {
-    // First get the category ID
+    // modifications stores the category by NAME, so look the name up from the slug
     const { data: cat } = await sb
       .from('mod_categories')
-      .select('id, name')
+      .select('name')
       .eq('slug', categorySlug)
-      .single();
+      .maybeSingle();
 
     if (!cat) return [];
 
-    // Get vehicles that have modifications in this category
+    // One row per vehicle (the inner join only filters), so a long build cannot crowd others out
     const { data, error } = await sb
-      .from('modifications')
-      .select('vehicle_id, vehicles(' + CARD_COLS + ')')
-      .eq('category_id', cat.id)
+      .from('vehicles')
+      .select(CARD_COLS + ', m:modifications!inner(id)')
+      .eq('m.category', cat.name)
+      .eq('garage_visibility', 'public')
+      .neq('vehicle_status', 'stolen')
+      .order('created_at', { ascending: false })
       .limit(50);
-
-    if (error || !data) return [];
-
-    // Deduplicate by vehicle_id
-    const seen = new Set();
-    const vehicles = [];
-    data.forEach(row => {
-      if (isListable(row.vehicles) && !seen.has(row.vehicles.id)) {
-        seen.add(row.vehicles.id);
-        vehicles.push(row.vehicles);
-      }
-    });
-    return vehicles;
+    return error ? [] : (data || []).filter(isListable);
   }
 
   async function searchVehiclesByDiscipline(disciplineSlug) {
