@@ -511,6 +511,7 @@ function showMsg(text, type = 'error') {
         </div>
         <div class="vehicle-actions">
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View</a>
+          <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">Edit Mods</a>
           <a href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(v.id)}" class="btn btn-primary" style="font-size:12px;padding:6px 12px;">+ Add Mod</a>
         </div>
         <button type="button" class="btn btn-ghost qr-toggle" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
