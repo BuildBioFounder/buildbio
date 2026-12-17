@@ -60,7 +60,7 @@
 
     /* PRICING GRID — matches home.html pricing section */
     .pricing{padding:80px 28px 60px;position:relative;overflow:hidden}
-    .pricing::before{content:'';position:absolute;inset:0;background-image:url('https://bicmwjtkncjkguumbidq.supabase.co/storage/v1/object/public/images/pricing-bg.jpg');background-size:cover;background-position:center 40%;opacity:0.20;z-index:0}
+    .pricing::before{content:'';position:absolute;inset:0;background-image:url('/images/bg/web/pricing-bg.jpg');background-size:cover;background-position:center 40%;opacity:0.20;z-index:0}
     .pricing .pg{position:relative;z-index:1}
     .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:var(--max);margin:0 auto}
     .pc{background:rgba(13,13,13,0.50);border:1px solid rgba(46,46,46,0.7);border-radius:16px;padding:30px 26px;position:relative;transition:transform .2s,border-color .2s;backdrop-filter:blur(8px)}.pc:hover{transform:translateY(-4px)}
@@ -126,7 +126,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -230,7 +230,7 @@
       <a href="/signup.html" class="pbtn pbp">Sign Up Today</a>
     </div>
     <div class="pc">
-      <div class="pbdg">Founder pricing -- limited spots</div>
+      <div class="pbdg">Founder pricing — limited spots</div>
       <div class="pn">PLUS <span class="coming-pill">COMING SOON</span></div>
       <div class="po">$9.99/mo standard</div>
       <div class="pp"><sup>$</sup>6<span>.99/mo</span></div>
@@ -273,7 +273,7 @@
       <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;text-align:center">Nothing to pay today. Billing starts only when APEX opens: monthly on the 1st, founding rate locked for early accounts.</div>
       <div style="margin-top:14px;font-size:11px;color:var(--dim);line-height:1.6;text-align:left">When APEX opens (coming soon), APEX members will earn through the BuildBio rewards program: choose <strong style="color:var(--muted)">BB Points</strong> (merch credit, no paperwork) or <strong style="color:var(--muted)">BB Bucks</strong> (cash via Stripe, W-9 required, 1099-NEC issued if earnings reach $600/year). <a href="/ambassadors.html" class="itap" style="color:var(--orange);text-decoration:none">Full details &rarr;</a></div>
     </div>
-  <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:28px;position:relative;z-index:1">FREE tier is open at launch. PLUS &amp; APEX unlock ~6 months post-launch -- founder pricing honored for early sign-ups.</p>
+  <p style="grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);margin-top:28px;position:relative;z-index:1">FREE tier is open at launch. PLUS &amp; APEX unlock ~6 months post-launch — founder pricing honored for early sign-ups.</p>
   </div>
 </section>
 

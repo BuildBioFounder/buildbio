@@ -49,7 +49,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -87,6 +87,7 @@
     .brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; text-decoration: none; justify-content: center; }
     .bbmark { width: 52px; height: 52px; display: block; flex-shrink: 0; }
     .logo-wordmark { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: 0.04em; color: var(--text); }
+    .logo-wordmark{color:var(--orange);white-space:nowrap}.logo-wordmark .wb{font-size:1.3em}.logo-wordmark .wg{color:var(--olive-light)}
 
     .welcome-heading { font-family: var(--font-display); font-size: clamp(36px, 5vw, 48px); font-weight: 700; line-height: 1.05; margin-bottom: 16px; }
     .welcome-heading span { color: var(--orange); }
@@ -174,7 +175,7 @@
   <div class="card">
     <a href="/" class="brand-lockup">
       <img src="/images/brand/double-b-192.png" alt="BuildBio" width="64" height="64" class="bbmark">
-      <span class="logo-wordmark">BUILDBIO</span>
+      <span class="logo-wordmark"><span class="wb">B</span><span class="wo">UILD</span><span class="wb wg">B</span><span class="wg">IO</span></span>
     </a>
 
     <h1 class="welcome-heading">Welcome to<br><span>BuildBio</span>, <span id="username-display"></span></h1>
