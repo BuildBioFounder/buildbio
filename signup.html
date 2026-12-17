@@ -79,7 +79,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -240,6 +240,7 @@
       letter-spacing: 0.04em;
       color: var(--text);
     }
+    .logo-wordmark{color:var(--orange);white-space:nowrap}.logo-wordmark .wb{font-size:1.3em}.logo-wordmark .wg{color:var(--olive-light)}
 
     /* ─── HEADING ─── */
     .form-heading {
@@ -265,7 +266,7 @@
       padding: 12px 0;
       display: inline-flex;
       align-items: center;
-      min-height: 44px;
+      min-height: 44px; min-width: 44px;
     }
 
     .form-subheading a:hover { text-decoration: underline; }
@@ -398,8 +399,7 @@
     .field-pw input { padding-right: 52px; }
     .pw-toggle {
       position: absolute;
-      right: 4px; top: 50%;
-      transform: translateY(-50%);
+      right: 4px; bottom: 2px;
       background: none; border: none;
       color: var(--text-dim);
       cursor: pointer;
@@ -485,14 +485,14 @@
     /* ─── LEGAL ─── */
     .legal {
       font-size: 11px;
-      color: #555;
+      color: var(--muted);
       text-align: center;
       margin-top: 20px;
       line-height: 1.6;
     }
 
     .legal a {
-      color: #666;
+      color: var(--text);
       text-decoration: none;
       padding: 12px 0;
       display: inline-flex;
@@ -614,7 +614,7 @@
 
       <a href="/" class="brand-lockup">
         <img src="/images/brand/double-b-192.png" alt="BuildBio" width="64" height="64" class="bbmark">
-        <span class="logo-wordmark">BUILDBIO</span>
+        <span class="logo-wordmark"><span class="wb">B</span><span class="wo">UILD</span><span class="wb wg">B</span><span class="wg">IO</span></span>
       </a>
 
       <h1 class="form-heading" id="form-heading">Create your profile</h1>

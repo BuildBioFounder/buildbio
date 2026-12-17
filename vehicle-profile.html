@@ -58,7 +58,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -314,10 +314,10 @@ function initials(first, last, username) {
 
   const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
   const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location').eq('vehicle_id', v.id).order('category').order('created_at');
-  const { data: scans } = await sb.from('qr_scans').select('id').eq('vehicle_id', v.id).eq('source', 'qr');   // QR scans only; email and shared-link visits carry their own source
+  const { data: scanTotal } = await sb.rpc('vehicle_scan_count', { p_vehicle_id: v.id });   // total only: scan rows are readable by the owner alone
   const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
   const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
-  const scanCount = scans ? scans.length : 0;
+  const scanCount = Number(scanTotal) || 0;
   const modCount = mods ? mods.length : 0;
 
   // Get reviews for all mods

@@ -122,6 +122,9 @@
     .add-mod{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--border-l);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;margin-top:8px}
     .add-mod:hover{background:rgba(255,255,255,.1);color:var(--text);border-color:rgba(255,255,255,.2)}
     .mod-count{font-size:12px;color:var(--dim);margin-top:12px}
+    .mod-shop-hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+    /* Hidden until publishing saves them: today a mod photo or rating would be lost (audit 2026-12-16) */
+    .mod-entry .mod-stars,.mod-entry .mod-photo-row{display:none}
     .mod-stars{display:flex;align-items:center;gap:4px;margin-top:10px}
     .mod-stars-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin-right:8px}
     .mod-star{width:28px;height:28px;cursor:pointer;transition:transform .12s;display:flex;align-items:center;justify-content:center}
@@ -209,7 +212,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,var(--orange),var(--olive));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,var(--orange),var(--olive));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -467,6 +470,17 @@
           </div>
           <button class="mod-remove" onclick="removeMod(this)" title="Remove">&times;</button>
         </div>
+        <div class="mod-row" style="margin-top:10px">
+          <div>
+            <div class="mod-mini-label">Installed by</div>
+            <input type="text" class="mod-installer" autocomplete="off" aria-label="Installed by, optional" maxlength="120" placeholder="Shop name or self (optional)">
+          </div>
+          <div>
+            <div class="mod-mini-label">Shop location</div>
+            <input type="text" class="mod-shop-loc" autocomplete="off" aria-label="Shop location, optional" maxlength="120" placeholder="City, State (optional)">
+          </div>
+        </div>
+        <p class="mod-shop-hint">The shop name and location show on your build. Did it yourself? Enter "self" and the location stays private.</p>
         <div class="mod-stars">
           <span class="mod-stars-label">Part Rating</span>
           <span class="mod-star" data-val="1" onmouseenter="hoverStars(this,1)" onmouseleave="unhoverStars(this)" onclick="setStars(this,1)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg></span>
@@ -558,7 +572,7 @@
 </footer>
 
 <script src="/assets/js/bb-funnel.js" data-bb-step="start_open"></script>
-<script src="/assets/js/bb-draft.js?v=20261216"></script>
+<script src="/assets/js/bb-draft.js?v=20261216b"></script>
 <script>
 (function(){
   // Vehicle data
@@ -850,6 +864,8 @@
     scheduleSave();
   };
 
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
   // Mod list
   window.addMod=function(){
     var list=document.getElementById('modList');
@@ -928,7 +944,7 @@
 
     var veh=document.getElementById('previewVehicle');
     if(year&&make&&model){
-      veh.innerHTML='<em>'+year+'</em> '+make.toUpperCase()+' '+model.toUpperCase();
+      veh.innerHTML='<em>'+esc(year)+'</em> '+esc(make.toUpperCase())+' '+esc(model.toUpperCase());
     }else{
       veh.innerHTML='<em>YOUR</em> BUILD';
     }
@@ -969,7 +985,7 @@
       if(rating>0){for(var s=0;s<3;s++){starsHtml+='<svg width="14" height="14" viewBox="0 0 24 24" style="fill:'+(s<rating?'var(--orange)':'var(--border-l)')+'"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg>';}}
       var li=document.createElement('li');li.className='preview-mod-item';
       var imgHtml='<img src="'+thumbSrc+'" alt="" style="width:40px;height:40px;border-radius:4px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">';
-      li.innerHTML=imgHtml+'<div style="flex:1;min-width:0"><div class="preview-mod-name">'+part+(brand?' <span class="preview-mod-brand">'+brand+'</span>':'')+'</div>'+(starsHtml?'<div style="display:flex;gap:2px;margin-top:3px">'+starsHtml+'</div>':'')+'</div><div class="preview-mod-cat">'+cat+'</div>';
+      li.innerHTML=imgHtml+'<div style="flex:1;min-width:0"><div class="preview-mod-name">'+esc(part)+(brand?' <span class="preview-mod-brand">'+esc(brand)+'</span>':'')+'</div>'+(starsHtml?'<div style="display:flex;gap:2px;margin-top:3px">'+starsHtml+'</div>':'')+'</div><div class="preview-mod-cat">'+esc(cat)+'</div>';
       ml.appendChild(li);
     });
     mw.style.display=modCount?'block':'none';
@@ -1043,6 +1059,8 @@
         brand:e.querySelector('.mod-brand').value.trim(),
         part:part,
         notes:e.querySelector('.mod-notes').value.trim(),
+        installer:e.querySelector('.mod-installer').value.trim(),
+        shopLocation:e.querySelector('.mod-shop-loc').value.trim(),
         rating:parseInt(e.querySelector('.mod-stars').dataset.rating)||0,
         photo:img&&img.getAttribute('src')?{dataUrl:img.getAttribute('src')}:null
       });
@@ -1153,6 +1171,8 @@
       }
       e.querySelector('.mod-brand').value=m.brand||'';
       e.querySelector('.mod-notes').value=m.notes||'';
+      e.querySelector('.mod-installer').value=m.installer||'';
+      e.querySelector('.mod-shop-loc').value=m.shopLocation||'';
       var r=parseInt(m.rating)||0;
       var sw=e.querySelector('.mod-stars');
       sw.dataset.rating=String(r);
