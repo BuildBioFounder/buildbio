@@ -122,6 +122,8 @@
     .add-mod{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--border-l);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;margin-top:8px}
     .add-mod:hover{background:rgba(255,255,255,.1);color:var(--text);border-color:rgba(255,255,255,.2)}
     .mod-count{font-size:12px;color:var(--dim);margin-top:12px}
+    /* Hidden until publishing saves them: today a mod photo or rating would be lost (audit 2026-12-16) */
+    .mod-entry .mod-stars,.mod-entry .mod-photo-row{display:none}
     .mod-stars{display:flex;align-items:center;gap:4px;margin-top:10px}
     .mod-stars-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin-right:8px}
     .mod-star{width:28px;height:28px;cursor:pointer;transition:transform .12s;display:flex;align-items:center;justify-content:center}
