@@ -850,6 +850,8 @@
     scheduleSave();
   };
 
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
   // Mod list
   window.addMod=function(){
     var list=document.getElementById('modList');
@@ -928,7 +930,7 @@
 
     var veh=document.getElementById('previewVehicle');
     if(year&&make&&model){
-      veh.innerHTML='<em>'+year+'</em> '+make.toUpperCase()+' '+model.toUpperCase();
+      veh.innerHTML='<em>'+esc(year)+'</em> '+esc(make.toUpperCase())+' '+esc(model.toUpperCase());
     }else{
       veh.innerHTML='<em>YOUR</em> BUILD';
     }
@@ -969,7 +971,7 @@
       if(rating>0){for(var s=0;s<3;s++){starsHtml+='<svg width="14" height="14" viewBox="0 0 24 24" style="fill:'+(s<rating?'var(--orange)':'var(--border-l)')+'"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg>';}}
       var li=document.createElement('li');li.className='preview-mod-item';
       var imgHtml='<img src="'+thumbSrc+'" alt="" style="width:40px;height:40px;border-radius:4px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">';
-      li.innerHTML=imgHtml+'<div style="flex:1;min-width:0"><div class="preview-mod-name">'+part+(brand?' <span class="preview-mod-brand">'+brand+'</span>':'')+'</div>'+(starsHtml?'<div style="display:flex;gap:2px;margin-top:3px">'+starsHtml+'</div>':'')+'</div><div class="preview-mod-cat">'+cat+'</div>';
+      li.innerHTML=imgHtml+'<div style="flex:1;min-width:0"><div class="preview-mod-name">'+esc(part)+(brand?' <span class="preview-mod-brand">'+esc(brand)+'</span>':'')+'</div>'+(starsHtml?'<div style="display:flex;gap:2px;margin-top:3px">'+starsHtml+'</div>':'')+'</div><div class="preview-mod-cat">'+esc(cat)+'</div>';
       ml.appendChild(li);
     });
     mw.style.display=modCount?'block':'none';
