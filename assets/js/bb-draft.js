@@ -108,6 +108,15 @@
   }
 
   function hasVehicle(d) { return !!(d && d.vehicle && d.vehicle.year && d.vehicle.make && d.vehicle.model); }
+  /* VIN: optional and private (ledger 1643). The database applies the same rule. */
+  function cleanVin(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function vinProblem(s) {
+    var v = cleanVin(s);
+    if (!String(s || '').trim()) return '';
+    if (v.length < 6 || v.length > 17) return 'A VIN is usually 17 characters. Check it, or leave it blank.';
+    if (v.length === 17 && /[IOQ]/.test(v)) return 'A 17-character VIN never uses the letters I, O or Q. Try 1 or 0.';
+    return '';
+  }
   function publishableMods(d) { return (d && d.mods || []).filter(function (m) { return m && m.part && String(m.part).trim(); }); }
   function hasContent(d) {
     if (!d) return false;
@@ -243,7 +252,10 @@
           : r.error.message);
         P.vehicleId = r.data.id; P.hadPhoto = false; persist();
         funnel('vehicle_published');
-        return r.data;
+        if (!v.vin) return r.data;
+        // Optional extra: a VIN that cannot be saved never blocks the build.
+        return sb.rpc('set_vehicle_vin', { p_vehicle_id: r.data.id, p_vin: v.vin })
+          .then(function () { return r.data; }, function () { return r.data; });
       });
     }).then(function (vehicle) {
       return linkDiscipline(vehicle.id).then(function () { return vehicle; });
@@ -315,7 +327,7 @@
   var api = {
     KEY: KEY, MAX_CHARS: MAX_CHARS, DISCIPLINES: DISCIPLINES, disciplineName: disciplineName, PHOTO_MAX: PHOTO_MAX, PHOTO_FALLBACK_MAX: PHOTO_FALLBACK_MAX, JPEG_Q: JPEG_Q,
     read: read, save: save, writeRaw: writeRaw, clear: clear, fit: fit, serialize: serialize,
-    hasVehicle: hasVehicle, hasContent: hasContent, publishableMods: publishableMods, relativeTime: relativeTime,
+    cleanVin: cleanVin, vinProblem: vinProblem, hasVehicle: hasVehicle, hasContent: hasContent, publishableMods: publishableMods, relativeTime: relativeTime,
     downscaleDataUrl: downscaleDataUrl, downscaleFile: downscaleFile, dataUrlToBlob: dataUrlToBlob,
     publish: publish, _norm: norm
   };

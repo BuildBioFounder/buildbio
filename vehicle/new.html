@@ -205,6 +205,12 @@
       </div>
     </div>
 
+    <div class="field">
+      <label for="v-vin">VIN (optional, private)</label>
+      <input type="text" id="v-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="17 characters on most vehicles" aria-describedby="vin-hint">
+      <p id="vin-hint" style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5">Never shown to visitors. It helps BuildBio spot duplicate profiles.</p>
+    </div>
+
     <div class="section-label">Build Discipline</div>
     <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">What type of build is this? Select one.</p>
     <div class="discipline-chips" id="discipline-chips"></div>
@@ -225,6 +231,7 @@
 </div>
 
 <script src="/assets/js/supabase.js"></script>
+<script src="/assets/js/bb-draft.js?v=20261216"></script>
 <script>
 const SUPABASE_URL  = 'https://bicmwjtkncjkguumbidq.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
@@ -455,6 +462,8 @@ document.getElementById('form-vehicle').addEventListener('submit', async e => {
   const btn = document.getElementById('btn-submit');
 
   if (!year || !make || !model) return showMsg('Please select year, make, and model.');
+  const vin = document.getElementById('v-vin').value;
+  if (BBDraft.vinProblem(vin)) { document.getElementById('v-vin').focus(); return showMsg(BBDraft.vinProblem(vin)); }
 
   setLoading(btn, true);
 
@@ -481,6 +490,8 @@ document.getElementById('form-vehicle').addEventListener('submit', async e => {
   });
 
   if (vErr) { setLoading(btn, false); return showMsg(/vehicle_cap_reached/.test(vErr.message) ? 'Your account already has its vehicle profile. Additional vehicle profiles are coming soon.' : vErr.message); }
+
+  if (vin.trim()) await sb.rpc('set_vehicle_vin', { p_vehicle_id: vehicle.id, p_vin: BBDraft.cleanVin(vin) }).then(null, () => {});   // optional: never blocks the save
 
   // Upload photos — each one re-encoded as a JPEG no larger than 2048px on
   // its long edge (a 12 MP phone photo becomes ~400 KB). If the browser cannot
