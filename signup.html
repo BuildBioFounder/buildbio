@@ -752,6 +752,28 @@ function clearMsg() {
   el.className = 'msg';
 }
 
+// Unconfirmed account: say so in plain words and offer a new link (links expire after an hour).
+function needsConfirm(error) {
+  return error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || '');
+}
+function offerResend(email) {
+  showMsg('Confirm your email first. Open the link we sent you, or get a new one. ');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'resend-confirm';
+  b.textContent = 'Send a new link';
+  b.style.cssText = 'display:block;min-height:44px;margin-top:8px;padding:0 16px;background:transparent;border:1px solid currentColor;border-radius:8px;color:inherit;font:inherit;cursor:pointer';
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    b.textContent = 'Sending...';
+    const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/welcome.html' } });
+    if (!error) return showMsg('A new link is on its way to ' + email + '. Check spam if it is not there in a minute.', 'success');
+    b.disabled = false;
+    b.textContent = error.status === 429 ? 'Wait a minute, then tap again' : 'That did not send. Tap to try again';
+  });
+  document.getElementById('msg').appendChild(b);
+}
+
 function setLoading(btn, loading) {
   btn.disabled = loading;
   loading ? btn.classList.add('loading') : btn.classList.remove('loading');
@@ -858,7 +880,7 @@ document.getElementById('form-login').addEventListener('submit', async e => {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   setLoading(btn, false);
 
-  if (error) return showMsg(error.message);
+  if (error) return needsConfirm(error) ? offerResend(email) : showMsg(error.message);
   window.location.href = 'account.html';
 });
 
