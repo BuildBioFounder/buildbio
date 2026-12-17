@@ -5,7 +5,7 @@
 
    Shape: { version:1, savedAt, vehicle:{year,make,model,trim,color,discipline?},
             photo:{dataUrl,name}|null,
-            mods:[{category,brand,part,notes,rating,photo:{dataUrl}|null}],
+            mods:[{category,brand,part,notes,installer,shopLocation,rating,photo:{dataUrl}|null}],
             photosDropped?, localOnly?, publish?:{key,vehicleId,photoDone,modsDone,disciplineDone} }
    vehicle.discipline is a disciplines.slug (optional); see DISCIPLINES below.
 
@@ -312,7 +312,9 @@
               brand: (m.brand && String(m.brand).trim()) || null,
               product_name: String(m.part).trim(),
               part_number: null,
-              notes: (m.notes && String(m.notes).trim()) || null
+              notes: (m.notes && String(m.notes).trim()) || null,
+              installer_name: (m.installer && String(m.installer).trim()) || null,
+              installer_location: (m.shopLocation && String(m.shopLocation).trim()) || null
             }).then(function (r) {
               if (r.error) fail('mods', 'Mod ' + (i + 1) + ' could not be saved (' + r.error.message + ').');
               P.modsDone = i + 1; persist();
