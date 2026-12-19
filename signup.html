@@ -801,7 +801,12 @@ usernameInput.addEventListener('input', () => {
   usernameTimer = setTimeout(async () => {
     const { data, error } = await sb.from('public_profiles').select('username').ilike('username', val).limit(1);
     if (error) { usernameHint.textContent = ''; return; }
-    if (data.length > 0) {
+    // Same wording rule as every text box (ledger 1656, 1668). The database refuses it too.
+    const { data: clean } = await sb.rpc('text_is_clean', { p_text: val });
+    if (clean === false) {
+      usernameHint.textContent = 'Please choose a different username';
+      usernameHint.className = 'field-hint invalid';
+    } else if (data.length > 0) {
       usernameHint.textContent = 'Username taken';
       usernameHint.className = 'field-hint invalid';
     } else {
@@ -823,6 +828,7 @@ document.getElementById('form-signup').addEventListener('submit', async e => {
 
   if (!username) return showMsg('Please choose a username.');
   if (!usernameRe.test(username)) return showMsg('Username must be 3-24 characters: letters, numbers, or underscore.');
+  if (usernameHint.textContent === 'Please choose a different username') return showMsg('Please choose a different username.');
   if (!email || !password) return showMsg('Please enter your email and password.');
   if (!/^[^s@]+@[^s@]+.[^s@]{2,}$/.test(email)) return showMsg('Please enter a valid email address, like name@example.com.');
   // Locked policy (ledger 1317): min 10 with upper, lower, number and symbol. Check here so the
