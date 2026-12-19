@@ -12,19 +12,30 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Start building your vehicle profile on BuildBio. Upload photos, list your mods, and share your build with the world.">
-  <title>Start Your Build — BuildBio</title>
+  <title>Start Your Build | BuildBio</title>
+  <meta name="description" content="Build your vehicle profile right now, no account needed to start. Add your vehicle, a main photo and your mods, then save it free.">
   <link rel="canonical" href="https://buildbio.app/start.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BuildBio">
-  <meta property="og:title" content="Start Your Build — BuildBio">
-  <meta property="og:description" content="Start building your vehicle profile on BuildBio. Upload photos, list your mods, and share your build with the world.">
+  <meta property="og:title" content="Start Your Build | BuildBio">
+  <meta property="og:description" content="Build your vehicle profile right now, no account needed to start. Add your vehicle, a main photo and your mods, then save it free.">
   <meta property="og:url" content="https://buildbio.app/start.html">
   <meta property="og:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <meta property="og:image:width" content="1408">
+  <meta property="og:image:height" content="768">
+  <meta property="og:image:alt" content="Modified trucks and SUVs parked around a campfire at sunset">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Start Your Build | BuildBio">
+  <meta name="twitter:description" content="Build your vehicle profile right now, no account needed to start. Add your vehicle, a main photo and your mods, then save it free.">
+  <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root{--orange:#E85D2C;--olive:#5C6B3A;--olive-light:#7A8C50;--black:#0D0D0D;--dark:#0D0D0D;--dark2:#111;--card:#1A1A1A;--border:#2E2E2E;--border-l:#3A3A3A;--text:#fff;--muted:#B4B2A9;--dim:#6B6B6B;--green:#1D9E75;--blue:#378ADD;--max:720px}
@@ -116,6 +127,9 @@
     .add-mod{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--border-l);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;margin-top:8px}
     .add-mod:hover{background:rgba(255,255,255,.1);color:var(--text);border-color:rgba(255,255,255,.2)}
     .mod-count{font-size:12px;color:var(--dim);margin-top:12px}
+    .mod-shop-hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+    /* Hidden until publishing saves them: today a mod photo or rating would be lost (audit 2026-12-16) */
+    .mod-entry .mod-stars,.mod-entry .mod-photo-row{display:none}
     .mod-stars{display:flex;align-items:center;gap:4px;margin-top:10px}
     .mod-stars-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin-right:8px}
     .mod-star{width:28px;height:28px;cursor:pointer;transition:transform .12s;display:flex;align-items:center;justify-content:center}
@@ -203,7 +217,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,var(--orange),var(--olive));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,var(--orange),var(--olive));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -275,7 +289,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -286,7 +300,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -307,7 +321,7 @@
     <img src="images/bg/bb-logo.png" alt="BuildBio" style="width:192px;height:auto;margin-bottom:20px" class="fu">
     <div class="start-eyebrow fu d1">NO ACCOUNT REQUIRED</div>
     <h1 class="start-h1 fu d2">START YOUR <em>BUILD.</em></h1>
-    <p class="start-sub fu d3">Add your vehicle, upload your photos, list your mods.<br>Save it when you're ready.</p>
+    <p class="start-sub fu d3">Add your vehicle, upload a main photo, list your mods.<br>Save it when you're ready.</p>
   </div>
 </section>
 
@@ -374,6 +388,12 @@
         <label class="field-label" for="v-color">Color</label>
         <input type="text" id="v-color" autocomplete="off" placeholder="Cement Gray, Cavalry Blue...">
       </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="v-vin">VIN <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif">(optional)</span></label>
+      <input type="text" id="v-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="17 characters on most vehicles" aria-describedby="vin-hint vin-err">
+      <p class="field-hint" id="vin-hint">Not required. Your VIN is never shown publicly or displayed on your profile.</p>
+      <p class="field-hint" id="vin-err" role="alert" style="color:#f07070" hidden></p>
     </div>
     <div class="field">
       <div class="field-label" id="disc-label">What kind of build is it? <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif">(optional)</span></div>
@@ -451,10 +471,21 @@
           </div>
           <div>
             <div class="mod-mini-label">Notes</div>
-            <input type="text" class="mod-notes" autocomplete="off" placeholder="Optional">
+            <input type="text" class="mod-notes" autocomplete="off" placeholder="Optional, private">
           </div>
           <button class="mod-remove" onclick="removeMod(this)" title="Remove">&times;</button>
         </div>
+        <div class="mod-row" style="margin-top:10px">
+          <div>
+            <div class="mod-mini-label">Installed by</div>
+            <input type="text" class="mod-installer" autocomplete="off" aria-label="Installed by, optional" maxlength="120" placeholder="Shop name or self (optional)">
+          </div>
+          <div>
+            <div class="mod-mini-label">Shop location</div>
+            <input type="text" class="mod-shop-loc" autocomplete="off" aria-label="Shop location, optional" maxlength="120" placeholder="City, State (optional)">
+          </div>
+        </div>
+        <p class="mod-shop-hint">The shop name and location show on your build. Did it yourself? Enter "self" and the location stays private.</p>
         <div class="mod-stars">
           <span class="mod-stars-label">Part Rating</span>
           <span class="mod-star" data-val="1" onmouseenter="hoverStars(this,1)" onmouseleave="unhoverStars(this)" onclick="setStars(this,1)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg></span>
@@ -526,7 +557,7 @@
     <a href="/" class="fl2"><span class="f1">BUILD</span><span class="f2">BIO</span></a>
     <div class="flinks">
       <a href="/how-it-works.html" class="flink">How it works</a>
-      <a href="/home.html#features" class="flink">Features</a>
+      <a href="/#features" class="flink">Features</a>
       <a href="/pricing.html" class="flink">Pricing</a>
       <a href="/brands.html" class="flink">Brands</a>
       <a href="/categories.html" class="flink">Categories</a>
@@ -535,16 +566,18 @@
       <a href="/shop.html" class="flink">Shop</a>
       <a href="/community.html" class="flink">Community</a>
       <a href="/mission.html" class="flink">Mission</a>
-      <a href="https://buildbio.app/v/457f9622" class="flink">Sample profile</a>
+      <a href="https://buildbio.app/v/457f9622?src=web" class="flink">Sample profile</a>
       <a href="/privacy.html" class="flink">Privacy</a>
       <a href="/terms.html" class="flink">Terms</a>
       <a href="/affiliate-disclosure.html" class="flink">Affiliate Disclosure</a>
     </div>
     <div class="fcp">&copy; 2026 BuildBio. All rights reserved.</div>
+    <div class="fcp" style="margin-top:6px">Build data is owner-submitted and not verified by BuildBio.</div>
   </div>
 </footer>
 
-<script src="/assets/js/bb-draft.js"></script>
+<script src="/assets/js/bb-funnel.js" data-bb-step="start_open"></script>
+<script src="/assets/js/bb-draft.js?v=20261216b"></script>
 <script>
 (function(){
   // Vehicle data
@@ -836,6 +869,8 @@
     scheduleSave();
   };
 
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
   // Mod list
   window.addMod=function(){
     var list=document.getElementById('modList');
@@ -877,7 +912,14 @@
 
   // Stepper
   var current=1;
+  function vinOk(){
+    var el=document.getElementById('v-vin'),err=document.getElementById('vin-err'),bad=BBDraft.vinProblem(el.value);
+    err.textContent=bad;err.hidden=!bad;
+    if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+    return !bad;
+  }
   window.goStep=function(n){
+    if(current===1&&n>1&&!vinOk()){document.getElementById('v-vin').focus();return;}
     current=n;
     document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
     document.getElementById('step'+n).classList.add('active');
@@ -907,7 +949,7 @@
 
     var veh=document.getElementById('previewVehicle');
     if(year&&make&&model){
-      veh.innerHTML='<em>'+year+'</em> '+make.toUpperCase()+' '+model.toUpperCase();
+      veh.innerHTML='<em>'+esc(year)+'</em> '+esc(make.toUpperCase())+' '+esc(model.toUpperCase());
     }else{
       veh.innerHTML='<em>YOUR</em> BUILD';
     }
@@ -948,7 +990,7 @@
       if(rating>0){for(var s=0;s<3;s++){starsHtml+='<svg width="14" height="14" viewBox="0 0 24 24" style="fill:'+(s<rating?'var(--orange)':'var(--border-l)')+'"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg>';}}
       var li=document.createElement('li');li.className='preview-mod-item';
       var imgHtml='<img src="'+thumbSrc+'" alt="" style="width:40px;height:40px;border-radius:4px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">';
-      li.innerHTML=imgHtml+'<div style="flex:1;min-width:0"><div class="preview-mod-name">'+part+(brand?' <span class="preview-mod-brand">'+brand+'</span>':'')+'</div>'+(starsHtml?'<div style="display:flex;gap:2px;margin-top:3px">'+starsHtml+'</div>':'')+'</div><div class="preview-mod-cat">'+cat+'</div>';
+      li.innerHTML=imgHtml+'<div style="flex:1;min-width:0"><div class="preview-mod-name">'+esc(part)+(brand?' <span class="preview-mod-brand">'+esc(brand)+'</span>':'')+'</div>'+(starsHtml?'<div style="display:flex;gap:2px;margin-top:3px">'+starsHtml+'</div>':'')+'</div><div class="preview-mod-cat">'+esc(cat)+'</div>';
       ml.appendChild(li);
     });
     mw.style.display=modCount?'block':'none';
@@ -1022,6 +1064,8 @@
         brand:e.querySelector('.mod-brand').value.trim(),
         part:part,
         notes:e.querySelector('.mod-notes').value.trim(),
+        installer:e.querySelector('.mod-installer').value.trim(),
+        shopLocation:e.querySelector('.mod-shop-loc').value.trim(),
         rating:parseInt(e.querySelector('.mod-stars').dataset.rating)||0,
         photo:img&&img.getAttribute('src')?{dataUrl:img.getAttribute('src')}:null
       });
@@ -1035,6 +1079,7 @@
         model:document.getElementById('v-model').value,
         trim:document.getElementById('v-trim').value.trim(),
         color:document.getElementById('v-color').value.trim(),
+        vin:BBDraft.cleanVin(document.getElementById('v-vin').value),
         discipline:selectedDiscipline||''
       },
       photo:profilePhoto?{dataUrl:profilePhoto,name:profilePhotoName||'photo.jpg'}:null,
@@ -1106,6 +1151,7 @@
     }
     document.getElementById('v-trim').value=v.trim||'';
     document.getElementById('v-color').value=v.color||'';
+    document.getElementById('v-vin').value=v.vin||'';
     setDiscipline(v.discipline||'');
 
     if(d.photo&&d.photo.dataUrl){profilePhoto=d.photo.dataUrl;profilePhotoName=d.photo.name||'photo.jpg';showThumb();}
@@ -1130,6 +1176,8 @@
       }
       e.querySelector('.mod-brand').value=m.brand||'';
       e.querySelector('.mod-notes').value=m.notes||'';
+      e.querySelector('.mod-installer').value=m.installer||'';
+      e.querySelector('.mod-shop-loc').value=m.shopLocation||'';
       var r=parseInt(m.rating)||0;
       var sw=e.querySelector('.mod-stars');
       sw.dataset.rating=String(r);

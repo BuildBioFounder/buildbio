@@ -5,7 +5,7 @@
 
    Shape: { version:1, savedAt, vehicle:{year,make,model,trim,color,discipline?},
             photo:{dataUrl,name}|null,
-            mods:[{category,brand,part,notes,rating,photo:{dataUrl}|null}],
+            mods:[{category,brand,part,notes,installer,shopLocation,rating,photo:{dataUrl}|null}],
             photosDropped?, localOnly?, publish?:{key,vehicleId,photoDone,modsDone,disciplineDone} }
    vehicle.discipline is a disciplines.slug (optional); see DISCIPLINES below.
 
@@ -93,11 +93,30 @@
     });
   }
 
+  /* Build-funnel beacon (assets/js/bb-funnel.js), when the page loaded it.
+     Absent in Node and on pages without the beacon: then a no-op. */
+  function funnel(step) {
+    try { if (root.bbFunnel && root.bbFunnel.track) root.bbFunnel.track(step); } catch (e) {}
+  }
+
   function save(draft, opts) {
-    return fit(draft, opts).then(function (d) { return writeRaw(d) ? d : null; }, function () { return null; });
+    return fit(draft, opts).then(function (d) {
+      if (!writeRaw(d)) return null;
+      funnel('draft_saved');   // bb-funnel sends it once per session
+      return d;
+    }, function () { return null; });
   }
 
   function hasVehicle(d) { return !!(d && d.vehicle && d.vehicle.year && d.vehicle.make && d.vehicle.model); }
+  /* VIN: optional and private (ledger 1643). The database applies the same rule. */
+  function cleanVin(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function vinProblem(s) {
+    var v = cleanVin(s);
+    if (!String(s || '').trim()) return '';
+    if (v.length < 6 || v.length > 17) return 'A VIN is usually 17 characters. Check it, or leave it blank.';
+    if (v.length === 17 && /[IOQ]/.test(v)) return 'A 17-character VIN never uses the letters I, O or Q. Try 1 or 0.';
+    return '';
+  }
   function publishableMods(d) { return (d && d.mods || []).filter(function (m) { return m && m.part && String(m.part).trim(); }); }
   function hasContent(d) {
     if (!d) return false;
@@ -232,7 +251,11 @@
           ? 'Your account already has its vehicle profile. Additional vehicle profiles are coming soon.'
           : r.error.message);
         P.vehicleId = r.data.id; P.hadPhoto = false; persist();
-        return r.data;
+        funnel('vehicle_published');
+        if (!v.vin) return r.data;
+        // Optional extra: a VIN that cannot be saved never blocks the build.
+        return sb.rpc('set_vehicle_vin', { p_vehicle_id: r.data.id, p_vin: v.vin })
+          .then(function () { return r.data; }, function () { return r.data; });
       });
     }).then(function (vehicle) {
       return linkDiscipline(vehicle.id).then(function () { return vehicle; });
@@ -289,7 +312,9 @@
               brand: (m.brand && String(m.brand).trim()) || null,
               product_name: String(m.part).trim(),
               part_number: null,
-              notes: (m.notes && String(m.notes).trim()) || null
+              notes: (m.notes && String(m.notes).trim()) || null,
+              installer_name: (m.installer && String(m.installer).trim()) || null,
+              installer_location: (m.shopLocation && String(m.shopLocation).trim()) || null
             }).then(function (r) {
               if (r.error) fail('mods', 'Mod ' + (i + 1) + ' could not be saved (' + r.error.message + ').');
               P.modsDone = i + 1; persist();
@@ -304,7 +329,7 @@
   var api = {
     KEY: KEY, MAX_CHARS: MAX_CHARS, DISCIPLINES: DISCIPLINES, disciplineName: disciplineName, PHOTO_MAX: PHOTO_MAX, PHOTO_FALLBACK_MAX: PHOTO_FALLBACK_MAX, JPEG_Q: JPEG_Q,
     read: read, save: save, writeRaw: writeRaw, clear: clear, fit: fit, serialize: serialize,
-    hasVehicle: hasVehicle, hasContent: hasContent, publishableMods: publishableMods, relativeTime: relativeTime,
+    cleanVin: cleanVin, vinProblem: vinProblem, hasVehicle: hasVehicle, hasContent: hasContent, publishableMods: publishableMods, relativeTime: relativeTime,
     downscaleDataUrl: downscaleDataUrl, downscaleFile: downscaleFile, dataUrlToBlob: dataUrlToBlob,
     publish: publish, _norm: norm
   };

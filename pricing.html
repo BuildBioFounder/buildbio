@@ -12,19 +12,30 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BuildBio pricing — Start free, upgrade when ready. Founding member pricing available for a limited time.">
-  <title>Pricing — BuildBio</title>
+  <title>Pricing | BuildBio</title>
+  <meta name="description" content="BuildBio is free to start, with no credit card required. See what the FREE tier includes and what is coming with PLUS and APEX.">
   <link rel="canonical" href="https://buildbio.app/pricing.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BuildBio">
-  <meta property="og:title" content="Pricing — BuildBio">
-  <meta property="og:description" content="BuildBio pricing — Start free, upgrade when ready. Founding member pricing available for a limited time.">
+  <meta property="og:title" content="Pricing | BuildBio">
+  <meta property="og:description" content="BuildBio is free to start, with no credit card required. See what the FREE tier includes and what is coming with PLUS and APEX.">
   <meta property="og:url" content="https://buildbio.app/pricing.html">
   <meta property="og:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <meta property="og:image:width" content="1408">
+  <meta property="og:image:height" content="768">
+  <meta property="og:image:alt" content="Modified trucks and SUVs parked around a campfire at sunset">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pricing | BuildBio">
+  <meta name="twitter:description" content="BuildBio is free to start, with no credit card required. See what the FREE tier includes and what is coming with PLUS and APEX.">
+  <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/tier-tease.css">
   <style>
@@ -54,7 +65,7 @@
 
     /* PRICING GRID — matches home.html pricing section */
     .pricing{padding:80px 28px 60px;position:relative;overflow:hidden}
-    .pricing::before{content:'';position:absolute;inset:0;background-image:url('https://bicmwjtkncjkguumbidq.supabase.co/storage/v1/object/public/images/pricing-bg.jpg');background-size:cover;background-position:center 40%;opacity:0.20;z-index:0}
+    .pricing::before{content:'';position:absolute;inset:0;background-image:url('/images/bg/web/pricing-bg.jpg');background-size:cover;background-position:center 40%;opacity:0.20;z-index:0}
     .pricing .pg{position:relative;z-index:1}
     .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:var(--max);margin:0 auto}
     .pc{background:rgba(13,13,13,0.50);border:1px solid rgba(46,46,46,0.7);border-radius:16px;padding:30px 26px;position:relative;transition:transform .2s,border-color .2s;backdrop-filter:blur(8px)}.pc:hover{transform:translateY(-4px)}
@@ -120,7 +131,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -174,7 +185,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -185,7 +196,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -199,7 +210,7 @@
     <div class="page-eyebrow">Founding Member Pricing</div>
     <h1 class="page-h1">Start free.<br><em>Upgrade when ready.</em></h1>
     <!-- COPY PENDING FROM 1.2 — hero subtitle -->
-    <p class="page-sub">Lock in founding member pricing before it's gone. FREE tier stays free forever. No credit card required to start.</p>
+    <p class="page-sub">Lock in founding member pricing before it's gone. FREE tier stays free. No credit card required to start.</p>
   </div>
 </section>
 
@@ -224,7 +235,7 @@
       <a href="/signup.html" class="pbtn pbp">Sign Up Today</a>
     </div>
     <div class="pc">
-      <div class="pbdg">Founder pricing -- limited spots</div>
+      <div class="pbdg">Founder pricing — limited spots</div>
       <div class="pn">PLUS <span class="coming-pill">COMING SOON</span></div>
       <div class="po">$9.99/mo standard</div>
       <div class="pp"><sup>$</sup>6<span>.99/mo</span></div>
@@ -235,13 +246,12 @@
         <div class="pf-lock">Sign up to unlock full feature details</div>
         <div class="pf-blurred">
           <div class="pfi"><span class="pfc">&#10003;</span> Ad-free browsing</div>
-          <div class="pfi"><span class="pfc">&#10003;</span> Private messaging</div>
-          <div class="pfi"><span class="pfc">&#10003;</span> For Sale listings</div>
+          <div class="pfi"><span class="pfc">&#10003;</span> More member features announced at launch</div>
           <div class="pfi"><span class="pfx">&#10007;</span> <span style="color:var(--dim)">Revenue share</span></div>
           <div class="pfi"><span class="pfx">&#10007;</span> <span style="color:var(--dim)">Scan analytics</span></div>
         </div>
       </div>
-      <button type="button" class="pbtn pbo tier-notify-btn" data-tier="plus" aria-controls="notify-plus" aria-expanded="false">Click here: be first to know when PLUS&nbsp;opens</button>
+      <button type="button" class="pbtn pbo tier-notify-btn" data-tier="plus" aria-controls="notify-plus" aria-expanded="false">Notify Me When PLUS&nbsp;Opens</button>
       <form class="tier-notify" id="notify-plus" data-tier="plus" novalidate hidden><label class="tn-label" for="notify-plus-email">Email</label><input type="email" id="notify-plus-email" placeholder="you@example.com" autocomplete="email" required><input type="text" name="company" class="tn-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="pbtn pbp tn-submit">Notify Me</button><div class="tn-err" hidden></div><div class="tn-done" hidden>You are on the list. We will email you the day PLUS opens.</div></form>
       <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;text-align:center">Nothing to pay today. Billing starts only when PLUS opens: monthly on the 1st, founding rate locked for early accounts.</div>
     </div>
@@ -249,7 +259,7 @@
       <div class="pn">APEX <span class="coming-pill">COMING SOON</span></div>
       <div class="po">$24.99/mo standard</div>
       <div class="pp"><sup>$</sup>19<span>.99/mo</span></div>
-      <div class="pnote">Price Locked In for 3 Years!</div>
+      <div class="pnote">Price Locked In for 1 Year!</div>
       <div class="pdiv"></div>
       <div class="pf">
         <div class="pfi"><span class="pfc">&#10003;</span> 3 vehicle profiles</div>
@@ -263,12 +273,12 @@
           <div class="pfi"><span class="pfc">&#10003;</span> Verified Build badge</div>
         </div>
       </div>
-      <button type="button" class="pbtn pbo tier-notify-btn" data-tier="apex" aria-controls="notify-apex" aria-expanded="false">Click here: be first to know when APEX&nbsp;opens</button>
+      <button type="button" class="pbtn pbo tier-notify-btn" data-tier="apex" aria-controls="notify-apex" aria-expanded="false">Notify Me When APEX&nbsp;Opens</button>
       <form class="tier-notify" id="notify-apex" data-tier="apex" novalidate hidden><label class="tn-label" for="notify-apex-email">Email</label><input type="email" id="notify-apex-email" placeholder="you@example.com" autocomplete="email" required><input type="text" name="company" class="tn-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="pbtn pbp tn-submit">Notify Me</button><div class="tn-err" hidden></div><div class="tn-done" hidden>You are on the list. We will email you the day APEX opens.</div></form>
       <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;text-align:center">Nothing to pay today. Billing starts only when APEX opens: monthly on the 1st, founding rate locked for early accounts.</div>
       <div style="margin-top:14px;font-size:11px;color:var(--dim);line-height:1.6;text-align:left">When APEX opens (coming soon), APEX members will earn through the BuildBio rewards program: choose <strong style="color:var(--muted)">BB Points</strong> (merch credit, no paperwork) or <strong style="color:var(--muted)">BB Bucks</strong> (cash via Stripe, W-9 required, 1099-NEC issued if earnings reach $600/year). <a href="/ambassadors.html" class="itap" style="color:var(--orange);text-decoration:none">Full details &rarr;</a></div>
     </div>
-  <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:28px;position:relative;z-index:1">FREE tier is open at launch. PLUS &amp; APEX unlock ~6 months post-launch -- founder pricing honored for early sign-ups.</p>
+  <p style="grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);margin-top:28px;position:relative;z-index:1">FREE tier is open at launch. PLUS &amp; APEX unlock ~6 months post-launch — founder pricing honored for early sign-ups.</p>
   </div>
 </section>
 
@@ -319,13 +329,7 @@
         <td class="ck cmp-blur">&#10003;</td>
       </tr>
       <tr>
-        <td class="cmp-blur">Private messaging</td>
-        <td class="cx cmp-blur">&#10007;</td>
-        <td class="ck cmp-blur">&#10003;</td>
-        <td class="ck cmp-blur">&#10003;</td>
-      </tr>
-      <tr>
-        <td class="cmp-blur">For Sale listings</td>
+        <td class="cmp-blur">More member features announced at launch</td>
         <td class="cx cmp-blur">&#10007;</td>
         <td class="ck cmp-blur">&#10003;</td>
         <td class="ck cmp-blur">&#10003;</td>
@@ -365,7 +369,7 @@
         <td>Founder price lock</td>
         <td>N/A</td>
         <td class="cmp-blur">1 year</td>
-        <td class="cmp-blur">3 years</td>
+        <td class="cmp-blur">1 year</td>
       </tr>
     </tbody>
   </table>
@@ -395,7 +399,7 @@
     <a href="/" class="fl2"><span class="f1">BUILD</span><span class="f2">BIO</span></a>
     <div class="flinks">
       <a href="/how-it-works.html" class="flink">How it works</a>
-      <a href="/home.html#features" class="flink">Features</a>
+      <a href="/#features" class="flink">Features</a>
       <a href="/pricing.html" class="flink">Pricing</a>
       <a href="/brands.html" class="flink">Brands</a>
       <a href="/categories.html" class="flink">Categories</a>
@@ -404,12 +408,13 @@
       <a href="/shop.html" class="flink">Shop</a>
       <a href="/community.html" class="flink">Community</a>
       <a href="/mission.html" class="flink">Mission</a>
-      <a href="https://buildbio.app/v/457f9622" class="flink">Sample profile</a>
+      <a href="https://buildbio.app/v/457f9622?src=web" class="flink">Sample profile</a>
       <a href="/privacy.html" class="flink">Privacy</a>
       <a href="/terms.html" class="flink">Terms</a>
       <a href="/affiliate-disclosure.html" class="flink">Affiliate Disclosure</a>
     </div>
     <div class="fcp">&copy; 2026 BuildBio. All rights reserved.</div>
+    <div class="fcp" style="margin-top:6px">Build data is owner-submitted and not verified by BuildBio.</div>
   </div>
 </footer>
 

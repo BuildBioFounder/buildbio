@@ -12,8 +12,12 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
   <title>BuildBio — Add Modification</title>
   <link rel="canonical" href="https://buildbio.app/vehicle/mod/new.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
@@ -46,7 +50,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -104,6 +108,22 @@
     .search-box input:focus { border-color: var(--orange); }
     .search-box::before { content: ''; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; border: 2px solid var(--text-dim); border-radius: 50%; }
 
+    /* Edit mode (?mod=): the same form, every section open at once, no stepping */
+    .edit-only { display: none; }
+    .editing .edit-only { display: block; }
+    .editing .add-only, .editing:not(.ready) .step { display: none; }
+    .editing.ready .step { display: block; margin-bottom: 28px; }
+    .editing:not(.cat-open) .cat-pick { display: none; }
+    .cat-now { align-items: center; justify-content: space-between; gap: 12px; }
+    .editing .edit-only.cat-now { display: flex; }
+    .editing .page-title { margin-bottom: 20px; }
+    .edit-note { font-size: 13px; line-height: 1.5; color: var(--text-muted); margin-bottom: 16px; }
+    .confirm-row { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--text-dim); margin: 4px 0 18px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+    .confirm-row input { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--orange); }
+    .confirm-row strong { color: var(--text); font-weight: 500; }
+    .editing .edit-note[hidden] { display: none; }
+    .field input:disabled, .field textarea:disabled { opacity: 0.55; }
+
     .btn-row { display: flex; gap: 10px; margin-top: 24px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: 10px; font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: all 0.2s; border: none; text-decoration: none; }
     .btn-primary { background: var(--orange); color: #fff; } .btn-primary:hover { background: var(--orange-dim); transform: translateY(-1px); }
@@ -145,7 +165,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/account.html" class="nl" id="nav-login">Account</a>
     <a class="ncta" id="btn-logout" role="button" tabindex="0">Sign Out</a>
@@ -154,7 +174,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/account.html" id="nav-login-m">Account</a>
   <a class="mob-cta" id="btn-logout-m" role="button" tabindex="0">Sign Out</a>
@@ -162,10 +182,10 @@
 
 <div class="container">
   <div class="vehicle-label" id="vehicle-label">Loading vehicle...</div>
-  <h1 class="page-title">Add a mod</h1>
-  <p class="page-sub">Document what you've installed. Every mod gets its own entry on your profile.</p>
+  <h1 class="page-title" id="page-title">Add a mod</h1>
+  <p class="page-sub add-only">Document what you've installed. Every mod gets its own entry on your profile.</p>
 
-  <div class="step-indicator" id="steps">
+  <div class="step-indicator add-only" id="steps">
     <div class="step-dot active"></div>
     <div class="step-dot"></div>
     <div class="step-dot"></div>
@@ -176,21 +196,27 @@
 
   <!-- Step 1: Category -->
   <div class="step active" id="step-1">
-    <div class="step-title">1. Choose Category</div>
+    <div class="step-title add-only">1. Choose Category</div>
+    <div class="step-title edit-only">Category</div>
+    <p class="edit-note edit-only" id="reviewed-note" hidden>This mod has a review, so its category, brand, product and part number stay as they are. If you swapped the part, remove this mod and add the new one.</p>
+    <div class="cat-now edit-only"><span id="cat-now"></span><button type="button" class="btn btn-ghost" id="btn-cat-change">Change</button></div>
+    <div class="cat-pick">
     <div class="search-box"><input type="text" id="cat-search" placeholder="Search categories..." autocomplete="off" style="min-height:44px"></div>
     <div class="option-grid" id="cat-grid"></div>
+    </div>
   </div>
 
   <!-- Step 2: Brand -->
   <div class="step" id="step-2">
-    <div class="step-title">2. Choose Brand</div>
-    <div class="search-box"><input type="text" id="brand-search" placeholder="Search brands..." autocomplete="off" style="min-height:44px"></div>
-    <div class="option-grid" id="brand-grid"></div>
-    <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">Brand not listed? You can type it manually below.</p>
+    <div class="step-title add-only">2. Choose Brand</div>
+    <div class="step-title edit-only">Brand</div>
+    <div class="search-box add-only"><input type="text" id="brand-search" placeholder="Search brands..." autocomplete="off" style="min-height:44px"></div>
+    <div class="option-grid add-only" id="brand-grid"></div>
+    <p class="add-only" style="font-size:12px;color:var(--text-dim);margin-top:8px;">Brand not listed? You can type it manually below.</p>
     <div class="field" style="margin-top:8px;">
-      <input type="text" id="brand-custom" placeholder="Or type brand name..." autocomplete="off">
+      <input type="text" id="brand-custom" placeholder="Or type brand name..." aria-label="Brand name" maxlength="200" autocomplete="off">
     </div>
-    <div class="btn-row">
+    <div class="btn-row add-only">
       <button class="btn btn-ghost" onclick="goStep(1)">Back</button>
       <button class="btn btn-primary" id="btn-brand-next">Next</button>
     </div>
@@ -198,18 +224,19 @@
 
   <!-- Step 3: Part -->
   <div class="step" id="step-3">
-    <div class="step-title">3. Choose Part</div>
-    <div class="option-grid" id="part-grid"></div>
-    <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">Part not listed? Enter details manually.</p>
+    <div class="step-title add-only">3. Choose Part</div>
+    <div class="step-title edit-only">Part</div>
+    <div class="option-grid add-only" id="part-grid"></div>
+    <p class="add-only" style="font-size:12px;color:var(--text-dim);margin-top:8px;">Part not listed? Enter details manually.</p>
     <div class="field" style="margin-top:8px;">
       <label for="part-name">Product Name</label>
-      <input type="text" id="part-name" placeholder="e.g. Fox 2.5 Performance Elite Coilovers" autocomplete="off">
+      <input type="text" id="part-name" placeholder="e.g. Fox 2.5 Performance Elite Coilovers" maxlength="300" autocomplete="off">
     </div>
     <div class="field">
       <label for="part-number">Part Number (optional)</label>
-      <input type="text" id="part-number" placeholder="e.g. 883-02-144" autocomplete="off">
+      <input type="text" id="part-number" placeholder="e.g. 883-02-144" maxlength="120" autocomplete="off">
     </div>
-    <div class="btn-row">
+    <div class="btn-row add-only">
       <button class="btn btn-ghost" onclick="goStep(2)">Back</button>
       <button class="btn btn-primary" id="btn-part-next">Next</button>
     </div>
@@ -217,7 +244,9 @@
 
   <!-- Step 4: Install Details -->
   <div class="step" id="step-4">
-    <div class="step-title">4. Install Details</div>
+    <div class="step-title add-only">4. Install Details</div>
+    <div class="step-title edit-only">Install Details</div>
+    <p class="edit-note edit-only" id="private-note" hidden>Some private details could not be loaded, so the greyed-out fields are locked. What you saved in them is kept.</p>
     <div class="row-2">
       <div class="field">
         <label for="install-date">Date Installed</label>
@@ -225,21 +254,39 @@
       </div>
       <div class="field">
         <label for="installer-name">Installer / Shop</label>
-        <input type="text" id="installer-name" placeholder="Self-install or shop name" autocomplete="off">
+        <input type="text" id="installer-name" placeholder="Self-install or shop name" maxlength="120" autocomplete="off">
       </div>
     </div>
     <div class="field">
-      <label for="installer-loc">Installer Location</label>
-      <input type="text" id="installer-loc" placeholder="City, State" autocomplete="off">
+      <label for="installer-loc">Shop Location</label>
+      <input type="text" id="installer-loc" placeholder="City, State" maxlength="200" autocomplete="off" aria-describedby="installer-hint">
+      <p id="installer-hint" style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5">The shop name and location show on your build so visitors can find it. If you installed it yourself, the location stays private. BuildBio does not verify installer details, and your build says so.</p>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="installer-web">Shop Website (optional)</label>
+        <input type="url" id="installer-web" placeholder="shopname.com" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url">
+      </div>
+      <div class="field">
+        <label for="installer-phone">Shop Phone (optional)</label>
+        <input type="tel" id="installer-phone" placeholder="(805) 555-0100" maxlength="25" autocomplete="off" inputmode="tel">
+      </div>
     </div>
     <div class="field">
-      <label for="mod-notes">Notes (optional)</label>
-      <textarea id="mod-notes" placeholder="Install notes, specs, impressions..."></textarea>
+      <label for="mod-notes">Notes (optional, private)</label>
+      <textarea id="mod-notes" maxlength="4000" placeholder="Install notes, specs, impressions..."></textarea>
     </div>
+    <p class="edit-note" id="lock-note" hidden></p>
+    <label class="confirm-row add-only" for="confirm-accurate">
+      <input type="checkbox" id="confirm-accurate">
+      <span>I confirm this mod is on my vehicle and these details are accurate. <strong>A saved mod cannot be edited, removed or replaced for 30 days.</strong></span>
+    </label>
     <div class="btn-row">
-      <button class="btn btn-ghost" onclick="goStep(3)">Back</button>
-      <button class="btn btn-primary" id="btn-submit">Save Modification <span class="btn-spinner"></span></button>
+      <button class="btn btn-ghost" onclick="goStep(3)" id="btn-back-4">Back</button>
+      <a class="btn btn-ghost" id="btn-cancel-edit" hidden>Cancel</a>
+      <button class="btn btn-primary" id="btn-submit"><span id="submit-label">Save Modification</span> <span class="btn-spinner"></span></button>
     </div>
+    <div class="msg" id="save-msg" role="alert" style="margin:16px 0 0"></div>
   </div>
 </div>
 
@@ -256,6 +303,12 @@ function safeUrl(u){try{const p=new URL(String(u??''),location.origin);return ['
 
 const params = new URLSearchParams(window.location.search);
 const vehicleId = params.get('vehicle');
+const modId = params.get('mod');   // present = edit this mod instead of adding one
+if (modId) {
+  document.body.classList.add('editing');
+  document.getElementById('page-title').textContent = 'Edit mod';
+  document.title = 'Edit mod — BuildBio';
+}
 let currentUser = null;
 let selectedCategory = null;
 let selectedBrand = null;
@@ -282,6 +335,7 @@ function goStep(n) {
   if (!session) { window.location.href = '/login.html'; return; }
   currentUser = session.user;
 
+  if (!vehicleId && modId) { showMsg('Mod not found.'); return; }
   if (!vehicleId) {
     const { data: vehicles } = await sb.from('vehicles').select('id, year, make, model').eq('owner_id', currentUser.id).limit(1);
     if (vehicles && vehicles.length > 0) {
@@ -302,7 +356,134 @@ function goStep(n) {
 
   const { data: brs } = await sb.from('brands').select('id, name, slug').order('name');
   brands = brs || [];
+
+  if (modId) await loadModForEdit();
 })();
+
+// ---- Edit mode ----
+// Field id -> column. Only fields the owner actually changed are sent, so a value
+// this page could not show them is never overwritten.
+const EDIT_FIELDS = {
+  'brand-custom': 'brand', 'part-name': 'product_name', 'part-number': 'part_number', 'install-date': 'date_installed',
+  'installer-name': 'installer_name', 'installer-loc': 'installer_location', 'mod-notes': 'notes',
+  'installer-web': 'installer_website', 'installer-phone': 'installer_phone'
+};
+
+// ---- Rules the database enforces too (founder 2026-12-17) ----
+const LOCK_DAYS = 30;   // a saved mod cannot be edited, removed or replaced for 30 days
+const say = (text, type = 'error') => {
+  const el = document.getElementById('save-msg');
+  el.textContent = text; el.className = 'msg ' + type + ' show';
+};
+const cleanWeb = v => (v && !/^https?:\/\//i.test(v) ? 'https://' + v : v);
+// Turns the database's refusals into plain words. null = not one of ours.
+function friendly(error) {
+  const m = (error && error.message) || '';
+  if (m.startsWith('MOD_LOCKED')) return m.replace('MOD_LOCKED: a', 'A');
+  if (m.startsWith('BLOCKED_WORDS')) return 'Please remove the offensive language to save this.';
+  if (m.includes('installer_website_chk')) return 'That website does not look right. Example: shopname.com';
+  if (m.includes('installer_phone_chk')) return 'That phone number does not look right. Example: (805) 555-0100';
+  return null;
+}
+// Checks the optional shop contact and the wording before anything is sent. Returns false after telling the member why.
+async function okToSave(v) {
+  if (v.installer_website && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v.installer_website)) { say('That website does not look right. Example: shopname.com'); return false; }
+  if (v.installer_phone && !/^\+?\(?[0-9][0-9 ().-]{5,24}$/.test(v.installer_phone)) { say('That phone number does not look right. Example: (805) 555-0100'); return false; }
+  const text = [v.brand, v.product_name, v.installer_name, v.installer_location, v.notes].filter(Boolean).join(' | ');
+  if (text) {
+    const { data: clean, error } = await sb.rpc('text_is_clean', { p_text: text });
+    if (!error && clean === false) { say('Please remove the offensive language to save this.'); return false; }
+  }
+  return true;
+}
+let editStart = null;   // form values as loaded
+
+function readForm() {
+  const now = { category: selectedCategory ? selectedCategory.name : '' };
+  for (const [id, col] of Object.entries(EDIT_FIELDS)) now[col] = document.getElementById(id).value.trim();
+  now.installer_website = cleanWeb(now.installer_website);
+  return now;
+}
+
+async function loadModForEdit() {
+  const [{ data: m, error }, { data: revs, error: revErr }, { data: mine, error: mineErr }] = await Promise.all([
+    sb.from('modifications').select('id, category, brand, product_name, part_number, date_installed, installer_name, shop_location, status, created_at')
+      .eq('id', modId).eq('vehicle_id', vehicleId).maybeSingle(),
+    sb.from('reviews').select('modification_id').eq('modification_id', modId).limit(1),
+    // notes and the raw shop location are withheld from every SELECT; only the owner gets them back, through this function.
+    sb.rpc('get_my_modification', { p_modification_id: modId })
+  ]);
+  if (error || revErr) { console.error('mod load failed:', error || revErr); showMsg('Could not load this mod. Please try again.'); return; }
+  if (!m || m.status === 'removed') { showMsg('This mod is no longer on your build.'); return; }
+  const own = !mineErr && mine && mine[0];
+  const set = (id, value) => { document.getElementById(id).value = value || ''; };
+  const lock = id => { document.getElementById(id).disabled = true; };
+
+  selectedCategory = { id: null, name: m.category };
+  document.getElementById('cat-now').textContent = m.category;
+  document.getElementById('brand-custom').placeholder = 'Brand name';
+  set('brand-custom', m.brand); set('part-name', m.product_name); set('part-number', m.part_number);
+  set('install-date', m.date_installed); set('installer-name', m.installer_name);
+  set('installer-loc', own ? own.installer_location : m.shop_location);
+  set('mod-notes', own ? own.notes : '');
+  set('installer-web', own ? own.installer_website : ''); set('installer-phone', own ? own.installer_phone : '');
+
+  if (!own) {
+    console.error('private mod fields unavailable:', mineErr);
+    lock('mod-notes'); lock('installer-web'); lock('installer-phone');
+    // A self-install's location is hidden. Renaming the installer would publish it unseen, so both stay locked.
+    if (!m.shop_location) { lock('installer-name'); lock('installer-loc'); }
+    document.getElementById('private-note').hidden = false;
+  }
+  if (revs && revs.length) {
+    // A review describes this exact part; relabelling it would move the review to another product.
+    ['brand-custom', 'part-name', 'part-number', 'btn-cat-change'].forEach(lock);
+    document.getElementById('reviewed-note').hidden = false;
+  }
+
+  const cancel = document.getElementById('btn-cancel-edit');
+  cancel.href = `/vehicle-profile.html?id=${encodeURIComponent(vehicleId)}#mods`;
+  cancel.hidden = false;
+  document.getElementById('btn-back-4').hidden = true;
+  document.getElementById('submit-label').textContent = 'Save Changes';
+  const unlocks = new Date(new Date(m.created_at).getTime() + LOCK_DAYS * 864e5);
+  if (unlocks > new Date()) {
+    // The database refuses the save anyway; say so before the member types anything.
+    Object.keys(EDIT_FIELDS).concat('btn-cat-change', 'btn-submit').forEach(lock);
+    const note = document.getElementById('lock-note');
+    note.textContent = 'A saved mod cannot be edited, removed or replaced for ' + LOCK_DAYS + ' days. This one unlocks on ' +
+      unlocks.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. If something is wrong, email support@buildbio.app.';
+    note.hidden = false;
+  }
+  editStart = readForm();
+  document.body.classList.add('ready');
+}
+
+document.getElementById('btn-cat-change').addEventListener('click', () => document.body.classList.toggle('cat-open'));
+
+async function saveEdit() {
+  if (!editStart) return;
+  const now = readForm();
+  if (!now.product_name) return say('Product name is required.');
+  const changes = {};
+  for (const col of Object.keys(now)) if (now[col] !== editStart[col]) changes[col] = now[col] || null;
+  if (!Object.keys(changes).length) return say('Nothing has changed yet.');
+  if (!(await okToSave(changes))) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true; btn.classList.add('loading');
+  // A refused update comes back as zero rows, not as an error, so ask for the row.
+  const { data, error } = await sb.from('modifications').update(changes)
+    .eq('id', modId).eq('vehicle_id', vehicleId).select('id');
+  btn.classList.remove('loading');
+  if (error || !data || data.length !== 1) {
+    btn.disabled = false;
+    console.error('mod update failed:', error || 'no row updated');
+    return say(friendly(error) || 'Could not save your changes. Please try again.');
+  }
+  say('Changes saved.', 'success');
+  setTimeout(() => { window.location.href = `/vehicle-profile.html?id=${encodeURIComponent(vehicleId)}#mods`; }, 1000);
+}
 
 function renderCategories(list) {
   const grid = document.getElementById('cat-grid');
@@ -312,6 +493,11 @@ function renderCategories(list) {
       selectedCategory = { id: card.dataset.id, name: card.dataset.name };
       grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
+      if (modId) {
+        document.getElementById('cat-now').textContent = selectedCategory.name;
+        document.body.classList.remove('cat-open');
+        return;
+      }
       setTimeout(() => goStep(2), 200);
       renderBrands(brands);
     });
@@ -386,27 +572,34 @@ document.getElementById('btn-part-next').addEventListener('click', () => {
 });
 
 document.getElementById('btn-submit').addEventListener('click', async () => {
+  if (modId) return saveEdit();
   const productName = document.getElementById('part-name').value.trim();
   if (!productName) return showMsg('Product name is required.');
   if (!selectedCategory) return showMsg('Please select a category.');
+  if (!document.getElementById('confirm-accurate').checked) return say('Please tick the box to confirm this mod is on your vehicle and the details are accurate.');
 
-  const btn = document.getElementById('btn-submit');
-  btn.disabled = true; btn.classList.add('loading');
-
-  const { error } = await sb.from('modifications').insert({
+  const val = id => document.getElementById(id).value.trim() || null;
+  const row = {
     vehicle_id: vehicleId,
     category: selectedCategory.name,
     brand: selectedBrand?.name || null,
     product_name: productName,
-    part_number: document.getElementById('part-number').value.trim() || null,
+    part_number: val('part-number'),
     date_installed: document.getElementById('install-date').value || null,
-    installer_name: document.getElementById('installer-name').value.trim() || null,
-    installer_location: document.getElementById('installer-loc').value.trim() || null,
-    notes: document.getElementById('mod-notes').value.trim() || null
-  });
+    installer_name: val('installer-name'),
+    installer_location: val('installer-loc'),
+    installer_website: cleanWeb(val('installer-web')),
+    installer_phone: val('installer-phone'),
+    notes: val('mod-notes')
+  };
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true; btn.classList.add('loading');
+  if (!(await okToSave(row))) { btn.disabled = false; btn.classList.remove('loading'); return; }
+
+  const { error } = await sb.from('modifications').insert(row);
 
   btn.disabled = false; btn.classList.remove('loading');
-  if (error) return showMsg(error.message);
+  if (error) return say(friendly(error) || error.message);
 
   showMsg('Modification added!', 'success');
   setTimeout(() => { window.location.href = `/vehicle-profile.html?id=${encodeURIComponent(vehicleId)}`; }, 1500);
@@ -496,6 +689,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   <span>&copy; 2026 BuildBio</span>
   <a href="/terms.html">Terms</a>
   <a href="/privacy.html">Privacy</a>
+  <span class="mfoot-note">Build data is owner-submitted and not verified by BuildBio.</span>
 </footer>
 </body>
 </html>

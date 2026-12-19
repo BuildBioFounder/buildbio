@@ -12,19 +12,30 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="All builds welcome. BuildBio is the community for every vehicle enthusiast — overlanding, street, JDM, classic, daily drivers. Your build belongs here.">
-  <title>Community — BuildBio</title>
+  <title>Community | BuildBio</title>
+  <meta name="description" content="Overlanding, street, JDM, classic, muscle, daily drivers and project cars. Every scene and every budget is welcome on BuildBio.">
   <link rel="canonical" href="https://buildbio.app/community.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BuildBio">
-  <meta property="og:title" content="Community — BuildBio">
-  <meta property="og:description" content="All builds welcome. BuildBio is the community for every vehicle enthusiast — overlanding, street, JDM, classic, daily drivers. Your build belongs here.">
+  <meta property="og:title" content="Community | BuildBio">
+  <meta property="og:description" content="Overlanding, street, JDM, classic, muscle, daily drivers and project cars. Every scene and every budget is welcome on BuildBio.">
   <meta property="og:url" content="https://buildbio.app/community.html">
   <meta property="og:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <meta property="og:image:width" content="1408">
+  <meta property="og:image:height" content="768">
+  <meta property="og:image:alt" content="Modified trucks and SUVs parked around a campfire at sunset">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Community | BuildBio">
+  <meta name="twitter:description" content="Overlanding, street, JDM, classic, muscle, daily drivers and project cars. Every scene and every budget is welcome on BuildBio.">
+  <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root{--orange:#E85D2C;--olive:#5C6B3A;--olive-light:#7A8C50;--black:#0D0D0D;--dark:#0D0D0D;--dark2:#111;--card:#1A1A1A;--border:#2E2E2E;--border-l:#3A3A3A;--text:#fff;--muted:#B4B2A9;--dim:#6B6B6B;--green:#1D9E75;--blue:#378ADD;--max:1160px}
@@ -48,7 +59,7 @@
 
     /* HERO */
     .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:120px 28px 80px}
-    .hero-img{position:absolute;inset:0;background-image:url('images/bg/cars-coffee-sunset.png');background-size:cover;background-position:center 40%;background-repeat:no-repeat}
+    .hero-img{position:absolute;inset:0;background-image:url('images/bg/web/cars-coffee-sunset.jpg');background-size:cover;background-position:center 40%;background-repeat:no-repeat}
     .hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.72) 0%,rgba(0,0,0,.58) 40%,rgba(0,0,0,.88) 100%)}
     .hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 100% 80% at 50% 50%,black 20%,transparent 80%)}
     .hc{position:relative;z-index:2;max-width:840px}
@@ -131,7 +142,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -180,7 +191,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -191,7 +202,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -207,10 +218,10 @@
   <div class="hc">
     <div class="eyebrow fu d1"><span class="edot"></span> The Community</div>
     <h1 class="h1 fu d2"><span class="lo">All Builds</span><span class="lw">Welcome.</span></h1>
-    <p class="hsub fu d3">Parking lots at sunrise. Trailheads at dusk. If you show up, you belong. BuildBio connects the physical world to a permanent digital record.</p>
+    <p class="hsub fu d3">Parking lots at sunrise. Trailheads at dusk. If you show up, you belong. BuildBio connects the physical world to a lasting digital record.</p>
     <div class="hbtns fu d3">
       <a href="/start.html" class="btnl bpl">Start Your Build</a>
-      <a href="https://buildbio.app/v/457f9622" class="btnl bgl">See a live profile</a>
+      <a href="https://buildbio.app/v/457f9622?src=web" class="btnl bgl">See a live profile</a>
     </div>
     <div class="hstats fu d4">
       <div class="hstat"><div class="hsn">Every Scene</div><div class="hsl">Street to summit</div></div>
@@ -263,7 +274,7 @@
 
 <!-- IMAGE BAND 1 -->
 <div class="img-band">
-  <div class="img-band-img" style="background-image:url('images/bg/4runner-beach-sunset.png')"></div>
+  <div class="img-band-img" style="background-image:url('images/bg/web/4runner-beach-sunset.jpg')"></div>
   <div class="img-band-overlay"></div>
   <div class="img-band-content">
     <div class="img-band-label">From Coast to Summit</div>
@@ -275,17 +286,17 @@
 <div class="sec">
   <div class="sec-eye">Launch 2026</div>
   <h2 class="sec-h2">Scan Season<br><em>Starts Now.</em></h2>
-  <p class="sec-body">Car meets, shows and trail days don't wait. Get your QR code on your build before the next one. When someone walks up and asks "what are you running?" -- just point at the code.</p>
+  <p class="sec-body">Car meets, shows and trail days don't wait. Get your QR code on your build before the next one. When someone walks up and asks "what are you running?" — just point at the code.</p>
   <div class="scan-grid">
     <div class="scan-card">
       <div class="scan-num">1</div>
       <div class="scan-title">Get Your Code</div>
-      <div class="scan-body">Create your profile, get your QR instantly on your phone, add it to Google Wallet, or print it yourself. Printed stickers: coming soon.</div>
+      <div class="scan-body">Create your profile, get your QR instantly on your phone, add it to Google Wallet, or print it yourself. Printed stickers are coming soon as a paid add-on.</div>
     </div>
     <div class="scan-card">
       <div class="scan-num">2</div>
       <div class="scan-title">Place It</div>
-      <div class="scan-body">Window, bumper, toolbox, tailgate. Wherever you want it. Your call. Print it and you're scan-ready today. Peel-and-stick vinyl is coming soon.</div>
+      <div class="scan-body">Window, bumper, toolbox, tailgate. Wherever you want it. Your call. Print it and you're scan-ready today. Peel-and-stick vinyl is coming soon as a paid add-on.</div>
     </div>
     <div class="scan-card">
       <div class="scan-num">3</div>
@@ -300,7 +311,7 @@
 
 <!-- IMAGE BAND 2 -->
 <div class="img-band">
-  <div class="img-band-img" style="background-image:url('images/bg/jeep-pnw-forest.png')"></div>
+  <div class="img-band-img" style="background-image:url('images/bg/web/jeep-pnw-forest.jpg')"></div>
   <div class="img-band-overlay"></div>
   <div class="img-band-content">
     <div class="img-band-label">Built Different</div>
@@ -313,7 +324,7 @@
 <div class="sec-dark">
   <div class="manifesto">
     <h2 class="manifesto-h2">We Don't<br><em>Gatekeep.</em></h2>
-    <p class="manifesto-body">No build is too small. No budget is too low. No scene is excluded.<br><br>You don't need 50K followers. You don't need a six-figure build. You need a vehicle you gave a damn about -- and BuildBio gives it the page it deserves.<br><br>This community runs on <strong>respect and documentation</strong>, not clout. Show up. Document your build. That's it.</p>
+    <p class="manifesto-body">No build is too small. No budget is too low. No scene is excluded.<br><br>You don't need 50K followers. You don't need a six-figure build. You need a vehicle you gave a damn about — and BuildBio gives it the page it deserves.<br><br>This community runs on <strong>respect and documentation</strong>, not clout. Show up. Document your build. That's it.</p>
     <div class="pills">
       <span class="pill">Overland</span>
       <span class="pill">Street</span>
@@ -333,7 +344,7 @@
 <section class="cta-sec">
   <div class="cta-inner">
     <h2 class="cta-h2"><span class="lo">Your Build.</span><span class="lw">Your People.</span></h2>
-    <p class="cta-sub">Join the community. Create your free profile in under 2 minutes.</p>
+    <p class="cta-sub">Join the community. Start your free profile in about 2 minutes.</p>
     <a href="/start.html" class="btnl bpl" style="font-size:16px;padding:16px 40px">Start Your Build</a>
   </div>
 </section>
@@ -344,7 +355,7 @@
     <a href="/" class="fl2"><span class="f1">BUILD</span><span class="f2">BIO</span></a>
     <div class="flinks">
       <a href="/how-it-works.html" class="flink">How it works</a>
-      <a href="/home.html#features" class="flink">Features</a>
+      <a href="/#features" class="flink">Features</a>
       <a href="/pricing.html" class="flink">Pricing</a>
       <a href="/brands.html" class="flink">Brands</a>
       <a href="/categories.html" class="flink">Categories</a>
@@ -353,12 +364,13 @@
       <a href="/shop.html" class="flink">Shop</a>
       <a href="/community.html" class="flink">Community</a>
       <a href="/mission.html" class="flink">Mission</a>
-      <a href="https://buildbio.app/v/457f9622" class="flink">Sample profile</a>
+      <a href="https://buildbio.app/v/457f9622?src=web" class="flink">Sample profile</a>
       <a href="/privacy.html" class="flink">Privacy</a>
       <a href="/terms.html" class="flink">Terms</a>
       <a href="/affiliate-disclosure.html" class="flink">Affiliate Disclosure</a>
     </div>
     <div class="fcp">&copy; 2026 BuildBio. All rights reserved.</div>
+    <div class="fcp" style="margin-top:6px">Build data is owner-submitted and not verified by BuildBio.</div>
   </div>
 </footer>
 

@@ -12,8 +12,23 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
   <title>BuildBio — Sign In</title>
+  <meta name="description" content="The social platform for modified vehicles. Create your free build profile and share every mod with one QR code.">
+  <meta property="og:site_name" content="BuildBio">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://buildbio.app/login">
+  <meta property="og:title" content="BuildBio — Sign In">
+  <meta property="og:description" content="The social platform for modified vehicles. Create your free build profile and share every mod with one QR code.">
+  <meta property="og:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BuildBio — Sign In">
+  <meta name="twitter:description" content="The social platform for modified vehicles. Create your free build profile and share every mod with one QR code.">
+  <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
   <link rel="canonical" href="https://buildbio.app/login.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
@@ -64,7 +79,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -169,8 +184,10 @@
       background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
     }
 
-    /* SUBTLE BG (founder ruling 2026-10-16): blueprint texture at 12% behind the form */
-    .form-panel::after{content:'';position:absolute;inset:0;background:url('images/bg/web/turbo-b-mark.jpg') center/cover no-repeat;opacity:.26;z-index:0;pointer-events:none}
+    /* SUBTLE BG (founder rulings 2026-10-16, 2026-12-17): the mechanical B behind the form */
+    .form-panel::after{content:'';position:absolute;inset:0;background:url('images/bg/mechanical-b.jpg') center/cover no-repeat;opacity:.26;z-index:0;pointer-events:none}
+    /* Narrow panels: keep the whole B in frame (founder 2026-12-17: the art must fit its box, never cut off) and fade its edges out. */
+    @media(max-width:900px){.form-panel::after{background-size:165% auto;-webkit-mask-image:radial-gradient(ellipse 75% 48% at center,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 75% 48% at center,#000 55%,transparent 100%)}}
     .form-inner{position:relative;z-index:1}
 
     .form-inner {
@@ -205,6 +222,7 @@
       letter-spacing: 0.04em;
       color: var(--text);
     }
+    .logo-wordmark{color:var(--orange);white-space:nowrap}.logo-wordmark .wb{font-size:1.3em}.logo-wordmark .wg{color:var(--olive-light)}
 
     .form-heading {
       font-family: var(--font-display);
@@ -329,8 +347,7 @@
     .field-pw input { padding-right: 52px; }
     .pw-toggle {
       position: absolute;
-      right: 4px; top: 50%;
-      transform: translateY(-50%);
+      right: 4px; bottom: 2px;
       background: none; border: none;
       color: var(--text-dim);
       cursor: pointer;
@@ -428,14 +445,14 @@
 
     .legal {
       font-size: 11px;
-      color: #555;
+      color: var(--muted);
       text-align: center;
       margin-top: 20px;
       line-height: 1.6;
     }
 
     .legal a {
-      color: #666;
+      color: var(--text);
       text-decoration: none;
       padding: 12px 0;
       display: inline-flex;
@@ -467,7 +484,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -478,7 +495,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -510,7 +527,7 @@
 
       <a href="/" class="brand-lockup">
         <img src="/images/brand/double-b-192.png" alt="BuildBio" width="64" height="64" class="bbmark">
-        <span class="logo-wordmark">BUILDBIO</span>
+        <span class="logo-wordmark"><span class="wb">B</span><span class="wo">UILD</span><span class="wb wg">B</span><span class="wg">IO</span></span>
       </a>
 
       <h1 class="form-heading">Sign in</h1>
@@ -556,6 +573,7 @@
   <span>© 2026 BuildBio</span>
   <a href="/terms.html">Terms</a>
   <a href="/privacy.html">Privacy</a>
+  <span class="mfoot-note">Build data is owner-submitted and not verified by BuildBio.</span>
 </footer>
 
 <script>
@@ -590,6 +608,28 @@ function showMsg(text, type = 'error') {
 function clearMsg() {
   document.getElementById('msg').className = 'msg';
 }
+// Unconfirmed account: say so in plain words and offer a new link (links expire after an hour).
+function needsConfirm(error) {
+  return error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || '');
+}
+function offerResend(email) {
+  showMsg('Confirm your email first. Open the link we sent you, or get a new one. ');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'resend-confirm';
+  b.textContent = 'Send a new link';
+  b.style.cssText = 'display:block;min-height:44px;margin-top:8px;padding:0 16px;background:transparent;border:1px solid currentColor;border-radius:8px;color:inherit;font:inherit;cursor:pointer';
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    b.textContent = 'Sending...';
+    const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/welcome.html' } });
+    if (!error) return showMsg('A new link is on its way to ' + email + '. Check spam if it is not there in a minute.', 'success');
+    b.disabled = false;
+    b.textContent = error.status === 429 ? 'Wait a minute, then tap again' : 'That did not send. Tap to try again';
+  });
+  document.getElementById('msg').appendChild(b);
+}
+
 function setLoading(btn, loading) {
   btn.disabled = loading;
   loading ? btn.classList.add('loading') : btn.classList.remove('loading');
@@ -613,7 +653,7 @@ document.getElementById('form-login').addEventListener('submit', async e => {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   setLoading(btn, false);
 
-  if (error) return showMsg(error.message);
+  if (error) return needsConfirm(error) ? offerResend(email) : showMsg(error.message);
   if (NEXT) { window.location.href = NEXT; return; }
 
   const { data: vehicles } = await sb.from('vehicles').select('id').eq('owner_id', data.user.id).limit(1);

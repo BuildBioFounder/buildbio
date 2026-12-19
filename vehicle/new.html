@@ -12,8 +12,12 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
   <title>BuildBio — Add Vehicle</title>
   <link rel="canonical" href="https://buildbio.app/vehicle/new.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
@@ -46,7 +50,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -144,7 +148,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/account.html" class="nl" id="nav-login">Account</a>
     <a class="ncta" id="btn-logout" role="button" tabindex="0">Sign Out</a>
@@ -153,7 +157,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/account.html" id="nav-login-m">Account</a>
   <a class="mob-cta" id="btn-logout-m" role="button" tabindex="0">Sign Out</a>
@@ -161,7 +165,7 @@
 
 <div class="container">
   <h1 class="page-title">Add your vehicle</h1>
-  <p class="page-sub">Tell us what you drive. You can always update this later.</p>
+  <p class="page-sub">Tell us what you drive. You can add mods anytime after this.</p>
 
   <div class="msg" id="msg"></div>
 
@@ -201,6 +205,12 @@
       </div>
     </div>
 
+    <div class="field">
+      <label for="v-vin">VIN (optional)</label>
+      <input type="text" id="v-vin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="17 characters on most vehicles" aria-describedby="vin-hint">
+      <p id="vin-hint" style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5">Not required. Your VIN is never shown publicly or displayed on your profile.</p>
+    </div>
+
     <div class="section-label">Build Discipline</div>
     <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">What type of build is this? Select one.</p>
     <div class="discipline-chips" id="discipline-chips"></div>
@@ -221,6 +231,7 @@
 </div>
 
 <script src="/assets/js/supabase.js"></script>
+<script src="/assets/js/bb-draft.js?v=20261216b"></script>
 <script>
 const SUPABASE_URL  = 'https://bicmwjtkncjkguumbidq.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
@@ -252,7 +263,7 @@ function setLoading(btn, loading) {
   // member from filling in a form that cannot submit.
   {
     const [{ data: prof }, { count }] = await Promise.all([
-      sb.from('profiles').select('membership_tier').eq('id', currentUser.id).maybeSingle(),
+      sb.rpc('get_my_profile').maybeSingle(),
       sb.from('vehicles').select('id', { count: 'exact', head: true }).eq('owner_id', currentUser.id),
     ]);
     const cap = ((prof?.membership_tier || 'free').toLowerCase() === 'apex') ? 3 : 1;
@@ -451,6 +462,8 @@ document.getElementById('form-vehicle').addEventListener('submit', async e => {
   const btn = document.getElementById('btn-submit');
 
   if (!year || !make || !model) return showMsg('Please select year, make, and model.');
+  const vin = document.getElementById('v-vin').value;
+  if (BBDraft.vinProblem(vin)) { document.getElementById('v-vin').focus(); return showMsg(BBDraft.vinProblem(vin)); }
 
   setLoading(btn, true);
 
@@ -477,6 +490,8 @@ document.getElementById('form-vehicle').addEventListener('submit', async e => {
   });
 
   if (vErr) { setLoading(btn, false); return showMsg(/vehicle_cap_reached/.test(vErr.message) ? 'Your account already has its vehicle profile. Additional vehicle profiles are coming soon.' : vErr.message); }
+
+  if (vin.trim()) await sb.rpc('set_vehicle_vin', { p_vehicle_id: vehicle.id, p_vin: BBDraft.cleanVin(vin) }).then(null, () => {});   // optional: never blocks the save
 
   // Upload photos — each one re-encoded as a JPEG no larger than 2048px on
   // its long edge (a 12 MP phone photo becomes ~400 KB). If the browser cannot
@@ -617,6 +632,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   <span>&copy; 2026 BuildBio</span>
   <a href="/terms.html">Terms</a>
   <a href="/privacy.html">Privacy</a>
+  <span class="mfoot-note">Build data is owner-submitted and not verified by BuildBio.</span>
 </footer>
 </body>
 </html>

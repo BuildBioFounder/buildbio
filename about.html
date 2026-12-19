@@ -12,19 +12,30 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="About BuildBio — Built by a car guy who got tired of unanswered DMs. The platform for every modified vehicle.">
-  <title>About — BuildBio</title>
+  <title>About | BuildBio</title>
+  <meta name="description" content="BuildBio is built in Westlake Village, California by a car guy who got tired of unanswered DMs about what parts a build was running.">
   <link rel="canonical" href="https://buildbio.app/about.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BuildBio">
-  <meta property="og:title" content="About — BuildBio">
-  <meta property="og:description" content="About BuildBio — Built by a car guy who got tired of unanswered DMs. The platform for every modified vehicle.">
+  <meta property="og:title" content="About | BuildBio">
+  <meta property="og:description" content="BuildBio is built in Westlake Village, California by a car guy who got tired of unanswered DMs about what parts a build was running.">
   <meta property="og:url" content="https://buildbio.app/about.html">
   <meta property="og:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <meta property="og:image:width" content="1408">
+  <meta property="og:image:height" content="768">
+  <meta property="og:image:alt" content="Modified trucks and SUVs parked around a campfire at sunset">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About | BuildBio">
+  <meta name="twitter:description" content="BuildBio is built in Westlake Village, California by a car guy who got tired of unanswered DMs about what parts a build was running.">
+  <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/tier-tease.css">
   <style>
@@ -49,7 +60,7 @@
 
     /* HERO */
     .hero{position:relative;min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:120px 28px 80px}
-    .hero-img{position:absolute;inset:0;background-image:url('images/bg/turbo-blueprint.jpg');background-size:cover;background-position:center;background-repeat:no-repeat}
+    .hero-img{position:absolute;inset:0;background-image:url('images/bg/web/turbo-blueprint.jpg');background-size:cover;background-position:center;background-repeat:no-repeat}
     .hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.78) 0%,rgba(0,0,0,.65) 40%,rgba(0,0,0,.88) 100%)}
     .hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 100% 80% at 50% 50%,black 20%,transparent 80%)}
     .hc{position:relative;z-index:2;max-width:840px}
@@ -88,7 +99,7 @@
     /* FOUNDER */
     .founder-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:60px;align-items:start;margin-top:40px}
     .founder-photo{width:100%;aspect-ratio:3/4;background:var(--card);border:1px solid var(--border-l);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-    .founder-photo-inner{width:100%;height:100%;background-image:url('images/bg/turbo-b-mark.jpg');background-size:cover;background-position:center;opacity:.6}
+    .founder-photo-inner{width:100%;height:100%;background-image:url('images/bg/web/turbo-b-mark.jpg');background-size:cover;background-position:center;opacity:.6}
     .founder-photo-label{position:absolute;bottom:20px;left:20px;right:20px;text-align:center}
     .founder-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:var(--text);margin-bottom:4px}
     .founder-role{font-size:13px;color:var(--orange);font-weight:500;margin-bottom:20px}
@@ -134,7 +145,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -183,7 +194,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -194,7 +205,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -217,14 +228,14 @@
 <!-- MISSION -->
 <div class="sec">
   <div class="sec-eye">The mission</div>
-  <h2 class="sec-h2">Give every build <em>a permanent home</em></h2>
+  <h2 class="sec-h2">Give every build <em>a lasting home</em></h2>
   <p class="sec-body">BuildBio exists to give every modified vehicle its own digital identity. One QR code, one profile page, every mod documented and discoverable. No more forum digs. No more comment-section hunting. No more unanswered DMs. Scan it and know.</p>
-  <p class="sec-body">The aftermarket vehicle community generates billions in parts sales every year, but the builds themselves — the actual documentation of what people install, how it performs, and why they chose it — lives scattered across Instagram captions, forum threads, and group chats that disappear. BuildBio makes that information permanent, searchable, and useful.</p>
+  <p class="sec-body">The aftermarket vehicle community generates billions in parts sales every year, but the builds themselves — the actual documentation of what people install, how it performs, and why they chose it — lives scattered across Instagram captions, forum threads, and group chats that disappear. BuildBio makes that information lasting, searchable, and useful.</p>
 </div>
 
 <!-- IMAGE BAND -->
 <div class="img-band">
-  <div class="img-band-img" style="background-image:url('images/bg/jeep-pnw-forest.png');background-position:center 40%"></div>
+  <div class="img-band-img" style="background-image:url('images/bg/web/jeep-pnw-forest.jpg');background-position:center 40%"></div>
   <div class="img-band-overlay"></div>
   <div class="img-band-content">
     <div class="img-band-label">Every mod. Every build.</div>
@@ -262,12 +273,12 @@
 <div class="sec">
   <div class="sec-eye">Why BuildBio</div>
   <h2 class="sec-h2">Not another <em>car app</em></h2>
-  <p class="sec-body">BuildBio isn't a social media platform. It's a permanent record, with a revenue engine on the way.</p>
+  <p class="sec-body">BuildBio is the social platform built around the vehicle, not the person. It's a lasting record, with a revenue engine on the way.</p>
   <div class="diff-grid">
     <div class="diff-card">
       <div class="diff-icon">//</div>
-      <div class="diff-title">Permanent, not ephemeral</div>
-      <div class="diff-body">Instagram stories disappear. Forum posts get buried. BuildBio profiles are permanent, SEO-indexed, and always accessible via QR code. Your build documentation outlives every platform trend.</div>
+      <div class="diff-title">Lasting, not ephemeral</div>
+      <div class="diff-body">Instagram stories disappear. Forum posts get buried. BuildBio profiles stay live for as long as you keep them, shareable with one link, and one scan away via QR code. Your build documentation outlives every platform trend.</div>
     </div>
     <div class="diff-card">
       <div class="diff-icon">//</div>
@@ -289,7 +300,7 @@
 
 <!-- IMAGE BAND 2 -->
 <div class="img-band">
-  <div class="img-band-img" style="background-image:url('images/bg/cruiser-desert-sunset.png');background-position:center 50%"></div>
+  <div class="img-band-img" style="background-image:url('images/bg/web/cruiser-desert-sunset.jpg');background-position:center 50%"></div>
   <div class="img-band-overlay"></div>
   <div class="img-band-content">
     <div class="img-band-label">Built different</div>
@@ -312,7 +323,7 @@
       </div>
       <div>
         <p class="founder-bio"><strong>BuildBio was born at a Cars and Coffee.</strong> Blakeley saw a 4Runner with a setup he'd never seen before — clean lift, perfect wheel fitment, light bar he couldn't identify. The owner wasn't around. He DM'd them on Instagram. No response. He dug through forums. Dead ends. Three hours later, still no straight answer.</p>
-        <p class="founder-bio">That's the moment BuildBio clicked. Every modified vehicle should have its own page — scannable, permanent, and complete. One QR code that tells the whole story.</p>
+        <p class="founder-bio">That's the moment BuildBio clicked. Every modified vehicle should have its own page — scannable, lasting, and complete. One QR code that tells the whole story.</p>
         <p class="founder-bio">Blakeley's background isn't Silicon Valley. <strong>Six years in automotive sales</strong> — he knows how people talk about cars, what matters at the point of sale, and what information actually closes the gap between curiosity and purchase. Before that, fine dining and sales. The thread through all of it: understanding what people want before they can articulate it.</p>
         <p class="founder-bio">BuildBio is bootstrapped, solo-founded, and built in Westlake Village, California. No venture capital. No board of directors. Just a founder who got tired of unanswered DMs and decided to build the fix himself.</p>
       </div>
@@ -324,7 +335,7 @@
 <section class="cta-sec">
   <div class="cta-inner">
     <h2 class="cta-h2">Your build <em>deserves</em><br>a page.</h2>
-    <p class="cta-sub">Create your free BuildBio profile in under 2 minutes. No credit card required.</p>
+    <p class="cta-sub">Start your free BuildBio profile in about 2 minutes. No credit card required.</p>
     <a href="/start.html" class="btnl bpl" style="font-size:16px;padding:16px 40px">Start Your Build</a>
   </div>
 </section>
@@ -335,7 +346,7 @@
     <a href="/" class="fl2"><span class="f1">BUILD</span><span class="f2">BIO</span></a>
     <div class="flinks">
       <a href="/how-it-works.html" class="flink">How it works</a>
-      <a href="/home.html#features" class="flink">Features</a>
+      <a href="/#features" class="flink">Features</a>
       <a href="/pricing.html" class="flink">Pricing</a>
       <a href="/brands.html" class="flink">Brands</a>
       <a href="/categories.html" class="flink">Categories</a>
@@ -344,12 +355,13 @@
       <a href="/shop.html" class="flink">Shop</a>
       <a href="/community.html" class="flink">Community</a>
       <a href="/mission.html" class="flink">Mission</a>
-      <a href="https://buildbio.app/v/457f9622" class="flink">Sample profile</a>
+      <a href="https://buildbio.app/v/457f9622?src=web" class="flink">Sample profile</a>
       <a href="/privacy.html" class="flink">Privacy</a>
       <a href="/terms.html" class="flink">Terms</a>
       <a href="/affiliate-disclosure.html" class="flink">Affiliate Disclosure</a>
     </div>
     <div class="fcp">&copy; 2026 BuildBio. All rights reserved.</div>
+    <div class="fcp" style="margin-top:6px">Build data is owner-submitted and not verified by BuildBio.</div>
   </div>
 </footer>
 

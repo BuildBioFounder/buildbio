@@ -20,9 +20,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vehicle Profile — BuildBio">
   <meta name="twitter:description" content="Your Aftermarket Blueprint. See every mod, scan the QR, find the parts.">
+  <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
   <title id="page-title">Vehicle Profile — BuildBio</title>
   <link rel="canonical" href="https://buildbio.app/vehicle-profile.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
@@ -52,7 +58,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -132,6 +138,15 @@
     .mod-actions { display: flex; gap: 6px; }
     .mod-btn { font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--olive); color: var(--olive-light); background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s, color 0.15s; min-height: 44px; display: inline-flex; align-items: center; }
     .mod-btn:hover { background: rgba(92,107,58,0.15); color: #fff; }
+    /* Owner-only controls on each mod card */
+    .mod-owner { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+    .mod-owner-row { display: flex; gap: 8px; }
+    .mod-owner-row > * { flex: 1 1 0; max-width: 180px; }
+    .mod-owner p { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; overflow-wrap: anywhere; }
+    .mod-owner p.mod-err { color: #f07070; margin: 12px 0 0; }
+    .mod-remove-yes { background: var(--red); color: #fff; font-size: 13px; padding: 8px 12px; }
+    .mod-locked { font-size: 13px; line-height: 1.5; color: var(--text-muted); margin: 0; }
+    .mod-removed { font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; outline: none; }
     .buy-now-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: var(--orange); color: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: opacity 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
     .buy-now-btn:hover { opacity: 0.88; }
     /* Coming Soon: visibly muted (no live purchasing yet) but still tappable so
@@ -171,6 +186,7 @@
     .sticky-btn:hover { opacity: 0.88; }
 
     .loading-state { text-align: center; padding: 80px 20px; color: var(--text-muted); font-size: 15px; }
+    .loading-state .home-tap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; }
 
     @media (max-width: 768px) {
       .hero { grid-template-columns: 1fr; padding: 20px 16px; gap: 20px; }
@@ -206,7 +222,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -217,7 +233,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -225,7 +241,7 @@
   <a href="/signup.html" class="mob-cta" id="nav-cta-m">Create Your Free Profile</a>
 </div>
 
-<div id="content">
+<div id="content" role="main">
   <div class="loading-state">Loading vehicle profile...</div>
 </div>
 
@@ -273,6 +289,51 @@ function stars(rating, count) {
   return html;
 }
 
+// Public so visitors can find a local shop (founder 2026-12-15). The database blanks shop_location for self-installs.
+function installedBy(m) {
+  const who = (m.installer_name || '').trim();
+  if (!who) return '';
+  const self = /^(self([ -]*install(ed)?)?|me|myself|diy)$/i.test(who);
+  if (/^(n\/?a|none)$/i.test(who)) return '';
+  return '<div class="mod-brand">' + (self ? 'Self-installed' : 'Installed by ' + esc(who) + (m.shop_location ? ' &middot; ' + esc(m.shop_location) : '') + ' <span style="opacity:.7">&middot; not verified by BuildBio</span>') + '</div>';
+}
+
+// Edit and Remove for the owner. Hiding them from everyone else is only cosmetic:
+// the database's owner policies decide who can change a mod.
+function ownerControls(m, vid, reviewCount) {
+  // Founder 2026-12-17: a saved mod cannot be edited, removed or replaced for 30 days. The database enforces it.
+  const unlocks = new Date(new Date(m.created_at).getTime() + 30 * 864e5);
+  if (unlocks > new Date()) {
+    return '<div class="mod-owner"><p class="mod-locked">Locked until ' + unlocks.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+      '. A saved mod cannot be edited or removed for 30 days.</p></div>';
+  }
+  return `<div class="mod-owner">
+    <div class="mod-owner-row mod-controls">
+      <a class="btn btn-ghost" href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(vid)}&mod=${encodeURIComponent(m.id)}" aria-label="Edit ${esc(m.product_name)}">Edit</a>
+      <button type="button" class="btn btn-ghost mod-remove" aria-label="Remove ${esc(m.product_name)}">Remove</button>
+    </div>
+    <div class="mod-confirm" role="group" aria-label="Confirm removal" hidden>
+      <p>Remove ${esc(m.product_name)} from your build? It comes off your public page. BuildBio keeps a private record of it${reviewCount ? ', and its reviews are kept' : ''}.</p>
+      <div class="mod-owner-row">
+        <button type="button" class="btn btn-ghost mod-remove-no">Cancel</button>
+        <button type="button" class="btn mod-remove-yes">Remove mod</button>
+      </div>
+      <p class="mod-err" role="alert" hidden></p>
+    </div>
+  </div>`;
+}
+
+// Removing marks the row, it never deletes it: reviews hang off the mod (a delete
+// would take them with it) and removed_date starts the 24-month review window
+// (ledger 534, 1482). RLS turns a refused update into "no rows", hence the count.
+async function removeMod(id) {
+  const { data, error } = await sb.from('modifications')
+    .update({ status: 'removed', removed_date: new Date().toLocaleDateString('en-CA') })
+    .eq('id', id).select('id');
+  if (error) console.error('mod removal failed:', error);
+  return !error && !!data && data.length === 1;
+}
+
 function initials(first, last, username) {
   if (first && last) return (first[0] + last[0]).toUpperCase();
   if (username) return username.substring(0, 2).toUpperCase();
@@ -281,13 +342,15 @@ function initials(first, last, username) {
 
 (async () => {
   if (!vehicleId) {
-    document.getElementById('content').innerHTML = '<div class="loading-state">No vehicle specified. <a href="/" style="color:var(--orange)">Go home</a></div>';
+    document.getElementById('content').innerHTML = '<div class="loading-state">No vehicle specified. <a href="/" class="home-tap" style="color:var(--orange)">Go home</a></div>';
     return;
   }
 
-  const { data: v, error: vErr } = await sb.from('vehicles').select('*').eq('id', vehicleId).single();
+  // One call returns the build, private ones included (ledger 1576). The tables themselves list public builds only.
+  const { data: build, error: vErr } = await sb.rpc('get_build', { p_id: vehicleId });
+  const v = build && build.vehicle;
   if (vErr || !v) {
-    document.getElementById('content').innerHTML = '<div class="loading-state">Vehicle not found. <a href="/" style="color:var(--orange)">Go home</a></div>';
+    document.getElementById('content').innerHTML = '<div class="loading-state">Vehicle not found. <a href="/" class="home-tap" style="color:var(--orange)">Go home</a></div>';
     return;
   }
 
@@ -296,37 +359,39 @@ function initials(first, last, username) {
     return;
   }
 
-  const { data: owner } = await sb.from('profiles').select('*').eq('id', v.owner_id).single();
-  const { data: mods } = await sb.from('modifications').select('*').eq('vehicle_id', v.id).order('category').order('created_at');
-  const { data: scans } = await sb.from('qr_scans').select('id').eq('vehicle_id', v.id);
-  const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
-  const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
-  const scanCount = scans ? scans.length : 0;
-  const modCount = mods ? mods.length : 0;
+  const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
+  const mods = build.mods || [];
+  const { data: scanTotal } = await sb.rpc('vehicle_scan_count', { p_vehicle_id: v.id });   // total only: scan rows are readable by the owner alone
+  const discName = build.discipline || '';   // primary build discipline, if any
+  const scanCount = Number(scanTotal) || 0;
+  let modCount = mods ? mods.length : 0;
 
   // Get reviews for all mods
   const modIds = (mods || []).map(m => m.id);
   let reviewMap = {};
-  if (modIds.length > 0) {
-    const { data: reviews } = await sb.from('reviews').select('modification_id, star_rating').in('modification_id', modIds);
-    if (reviews) {
-      reviews.forEach(r => {
-        if (!reviewMap[r.modification_id]) reviewMap[r.modification_id] = [];
-        reviewMap[r.modification_id].push(r.star_rating);
-      });
-    }
-  }
+  (build.reviews || []).forEach(r => {
+    if (!reviewMap[r.modification_id]) reviewMap[r.modification_id] = [];
+    reviewMap[r.modification_id].push(r.star_rating);
+  });
 
   const avgRating = modIds.length > 0 ? Object.values(reviewMap).flat().reduce((a, b) => a + b, 0) / Math.max(Object.values(reviewMap).flat().length, 1) : 0;
   const totalReviews = Object.values(reviewMap).flat().length;
 
   const title = `${v.year} ${v.make} ${v.model}${v.trim ? ' ' + v.trim : ''}`;
   document.getElementById('page-title').textContent = title + ' — BuildBio';
+  // Each public build is its own page for search engines; a Private Garage build stays out (founder 2026-12-17, ledger 1650).
+  document.querySelector('link[rel="canonical"]').href = 'https://buildbio.app/vehicle-profile.html?id=' + encodeURIComponent(v.id);
+  if (v.garage_visibility !== 'public' || v.vehicle_status === 'stolen') {
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
+    document.head.appendChild(robots);
+  }
 
-  // Fresh signups have no first or last name yet; fall back to the username so the hero never reads a bare "by" (live E2E 2026-10-24).
-  const ownerName = (owner ? ((owner.first_name || '') + ' ' + (owner.last_name ? owner.last_name[0] + '.' : '')).trim() : '') || (owner && owner.username) || 'Owner';
-  const location = [owner?.location_city, owner?.location_state].filter(Boolean).join(', ');
-  const ini = owner ? initials(owner.first_name, owner.last_name, owner.username) : 'BB';
+  // Only what the owner typed for the public (R2, ledger 1636). Blank "Owned by" falls back to the username, never to the account's real name.
+  const ownerName = owner?.owned_by || owner?.username || 'Owner';
+  const ownerLine = (owner?.owned_by ? 'Owned by ' : 'by ') + ownerName;
+  const basedIn = owner?.based_in || '';
+  const nameWords = ownerName.replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/);
+  const ini = owner ? initials(nameWords[0], nameWords[1], nameWords[0]) : 'BB';
 
   // generate-qr constructs the profile URL server-side from the vehicle id (the
   // endpoint no longer accepts an arbitrary target). Pass the public id explicitly.
@@ -371,9 +436,10 @@ function initials(first, last, username) {
         // fires trackComingSoon — no DB value ever lands in an inline handler.
         const buyBtn = `<button type="button" class="buy-now-btn coming-soon" data-brand="${esc(m.brand||'')}" data-product="${esc(m.product_name||'')}" data-vehicle="${esc(v.id)}">Buy Now &middot; Coming Soon</button>`;
         modsHtml += `
-          <div class="mod-card">
+          <div class="mod-card" data-mod="${esc(m.id)}">
             <div class="mod-name">${esc(m.product_name)}</div>
             <div class="mod-brand">${esc(m.brand) || 'Unknown brand'}${m.part_number ? ' &middot; Part #' + esc(m.part_number) : ''}</div>
+            ${installedBy(m)}
             ${m.ai_spec_description ? '<div class="mod-spec">' + esc(m.ai_spec_description) + '</div>' : ''}
             <div class="mod-bottom">
               ${r.length > 0 ? stars(avg, r.length) : '<span style="font-size:11px;color:var(--text-muted)">No reviews yet</span>'}
@@ -382,6 +448,7 @@ function initials(first, last, username) {
                 <button class="mod-btn" onclick="alert('Reviews launching soon. First-Hand Only reviews require part ownership.')">Leave a review</button>
               </div>
             </div>
+            ${isOwner ? ownerControls(m, v.id, r.length) : ''}
           </div>`;
       }
     }
@@ -427,7 +494,7 @@ function initials(first, last, username) {
         ${gated ? '<div class="more-gate">Free account to view</div>' : ''}
       </a>`;
     }).join('');
-    const who = esc(owner?.first_name || owner?.username || 'this owner');
+    const who = esc(owner?.owned_by || owner?.username || 'this owner');
     moreHtml = `<section class="more-section"><div class="mods-header"><div class="mods-title">More from ${who}</div><div class="mods-count">${siblings.length} other build${siblings.length !== 1 ? 's' : ''}</div></div><div class="more-grid">${cards}</div></section>`;
   }
 
@@ -442,14 +509,14 @@ function initials(first, last, username) {
           ${owner?.founder_member ? '<span class="badge badge-founder">Founder</span>' : ''}
           ${owner?.membership_tier === 'apex' ? '<span class="badge badge-founder">APEX</span>' : ''}
         </div>
-        <div class="vehicle-name">${esc(title)}</div>
+        <h1 class="vehicle-name">${esc(title)}</h1>
         ${v.nickname || discName ? '<div class="vehicle-nick">' + (v.nickname ? '<span class="nick-txt">' + esc(v.nickname) + '</span>' : '') + (discName ? '<span class="disc-tag">' + esc(discName) + '</span>' : '') + '</div>' : ''}
         <div class="owner-row">
           <div class="owner-avatar">${esc(ini)}</div>
-          <span class="owner-name">by ${esc(ownerName)}${location ? ' &middot; ' + esc(location) : ''}</span>
+          <span class="owner-name">${esc(ownerLine)}${basedIn ? ' &middot; Based in ' + esc(basedIn) : ''}</span>
         </div>
         <div class="stats-row">
-          <div class="stat"><div class="stat-n">${modCount}</div><div class="stat-l">Mods</div></div>
+          <div class="stat"><div class="stat-n" id="stat-mods">${modCount}</div><div class="stat-l">Mods</div></div>
           <div class="stat"><div class="stat-n">${scanCount.toLocaleString()}</div><div class="stat-l">Scans</div></div>
           ${totalReviews > 0 ? '<div class="stat"><div class="stat-n">' + avgRating.toFixed(1) + '</div><div class="stat-l">Rating</div></div>' : ''}
         </div>
@@ -463,12 +530,13 @@ function initials(first, last, username) {
       </div>
     </section>
     <div class="divider"></div>
-    <section class="mods-section">
+    <section class="mods-section" id="mods" style="scroll-margin-top:58px">
       <div class="mods-header">
         <div class="mods-title">Modifications</div>
-        <div class="mods-count">${modCount} part${modCount !== 1 ? 's' : ''} listed</div>
+        <div class="mods-count" id="mods-count">${modCount} part${modCount !== 1 ? 's' : ''} listed</div>
       </div>
       ${modsHtml}
+      <p class="mods-disclaimer" style="margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--text-muted,#9aa0a6)">Mods listed reflect this owner's personal build. BuildBio does not verify, endorse or warrant any modification. Before buying or installing anything, consult a certified installer and confirm fitment for your vehicle.</p>
     </section>
     ${moreHtml}
   `;
@@ -480,6 +548,41 @@ function initials(first, last, username) {
     const btn = e.target.closest('.buy-now-btn');
     if (btn) trackComingSoon(btn.dataset.brand, btn.dataset.product, btn.dataset.vehicle);
   });
+
+  if (isOwner) {
+    document.getElementById('content').addEventListener('click', async e => {
+      const card = e.target.closest('.mod-card[data-mod]');
+      const btn = e.target.closest('button');
+      if (!card || !btn) return;
+      const controls = card.querySelector('.mod-controls'), ask = card.querySelector('.mod-confirm');
+      const err = card.querySelector('.mod-err');
+      if (btn.matches('.mod-remove')) {
+        controls.hidden = true; err.hidden = true; ask.hidden = false;
+        card.querySelector('.mod-remove-no').focus();
+      } else if (btn.matches('.mod-remove-no')) {
+        ask.hidden = true; controls.hidden = false;
+        card.querySelector('.mod-remove').focus();
+      } else if (btn.matches('.mod-remove-yes')) {
+        const buttons = ask.querySelectorAll('button');
+        buttons.forEach(b => { b.disabled = true; });
+        err.hidden = true;
+        const ok = await removeMod(card.dataset.mod).catch(() => false);
+        buttons.forEach(b => { b.disabled = false; });
+        if (!ok) { err.textContent = 'Could not remove this mod. Please try again.'; err.hidden = false; return; }
+        const note = document.createElement('div');
+        note.className = 'mod-card mod-removed';
+        note.tabIndex = -1;
+        note.textContent = card.querySelector('.mod-name').textContent + ' was removed from your build.';
+        card.replaceWith(note);
+        note.focus();
+        modCount--;
+        document.getElementById('stat-mods').textContent = modCount;
+        document.getElementById('mods-count').textContent = modCount + ' part' + (modCount !== 1 ? 's' : '') + ' listed';
+      }
+    });
+    // "Edit Mods" on the account page links to #mods, which did not exist at load.
+    if (location.hash === '#mods') document.getElementById('mods').scrollIntoView();
+  }
 
   // Scan recording REMOVED 2026-08-13 (ChatGPT-audit G-02, founder-authorized):
   // the QR resolver (api/v/[pid].js) is the SINGLE authoritative qr_scans
@@ -493,6 +596,7 @@ function initials(first, last, username) {
   <span>&copy; 2026 BuildBio</span>
   <a href="/terms.html">Terms</a>
   <a href="/privacy.html">Privacy</a>
+  <span class="mfoot-note">Build data is owner-submitted and not verified by BuildBio.</span>
 </footer>
 
 <script>

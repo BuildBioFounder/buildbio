@@ -12,8 +12,12 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
   <title>BuildBio — Account Settings</title>
   <link rel="canonical" href="https://buildbio.app/account.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/favicon-192.png">
@@ -46,7 +50,7 @@
     .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
     .ham.open span:nth-child(2){opacity:0}
     .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
     .mob-menu.open{opacity:1;pointer-events:auto}
     .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
     .mob-menu a:hover{opacity:.8}
@@ -218,7 +222,7 @@
   <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
   <div class="nav-r">
     <a href="/how-it-works.html" class="nl">How it works</a>
-    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/#features" class="nl">Features</a>
     <a href="/pricing.html" class="nl">Pricing</a>
     <a href="/shop.html#merch" class="nl">Merch</a>
     <a href="/search.html" class="nl">Search</a>
@@ -229,7 +233,7 @@
 </nav>
 <div class="mob-menu" id="mobMenu">
   <a href="/how-it-works.html">How It Works</a>
-  <a href="/home.html#features">Features</a>
+  <a href="/#features">Features</a>
   <a href="/pricing.html">Pricing</a>
   <a href="/shop.html#merch">Merch</a>
   <a href="/search.html">Search</a>
@@ -278,11 +282,11 @@
       </div>
       <div class="row-2">
         <div class="field">
-          <label for="f-first">First Name</label>
+          <label for="f-first">First Name (private)</label>
           <input type="text" id="f-first" placeholder="First name" autocomplete="given-name">
         </div>
         <div class="field">
-          <label for="f-last">Last Name</label>
+          <label for="f-last">Last Name (private)</label>
           <input type="text" id="f-last" placeholder="Last name" autocomplete="family-name">
         </div>
       </div>
@@ -290,15 +294,18 @@
         <label for="f-bio">Bio</label>
         <textarea id="f-bio" placeholder="Tell people about yourself and your builds"></textarea>
       </div>
-      <div class="row-2">
-        <div class="field">
-          <label for="f-city">City</label>
-          <input type="text" id="f-city" placeholder="Westlake Village" autocomplete="address-level2">
-        </div>
-        <div class="field">
-          <label for="f-state">State</label>
-          <input type="text" id="f-state" placeholder="CA" maxlength="2" autocomplete="address-level1">
-        </div>
+
+      <div class="section-title" style="margin-top:20px">Shown on your build</div>
+      <p class="sx-hint">Both are optional. Visitors see exactly what you type here. Leave Owned by blank to show just your username.</p>
+      <div class="field">
+        <label for="f-owned">Owned by</label>
+        <input type="text" id="f-owned" placeholder="Name, nickname or handle" maxlength="60" autocomplete="off" aria-describedby="f-owned-err">
+        <div class="sx-err" id="f-owned-err" role="alert" hidden></div>
+      </div>
+      <div class="field">
+        <label for="f-based">Based in</label>
+        <input type="text" id="f-based" placeholder="Ventura County, CA or Pacific Northwest" maxlength="60" autocomplete="off" aria-describedby="f-based-err">
+        <div class="sx-err" id="f-based-err" role="alert" hidden></div>
       </div>
 
       <div class="section-title" style="margin-top:20px">Socials</div>
@@ -353,6 +360,30 @@
     </form>
   </div>
 
+  <!-- Suggestion box (founder 2026-12-18, ledger 1664) -->
+  <div class="section" id="suggestions">
+    <div class="section-title">Suggestion Box</div>
+    <p style="font-size:14px;color:var(--text-dim);margin-bottom:14px;line-height:1.5">Tell BuildBio what to build or fix next. The founder reads every one.</p>
+    <form id="form-fb">
+      <div class="field">
+        <label for="fb-kind">What is it?</label>
+        <select id="fb-kind" style="width:100%;min-height:44px;background:var(--dark2,#1a1a1a);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit">
+          <option value="idea">A feature I want</option>
+          <option value="problem">Something is not working</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fb-msg">Your suggestion</label>
+        <textarea id="fb-msg" maxlength="2000" placeholder="What would make BuildBio better for you?"></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-ghost" id="btn-fb">Send Suggestion</button>
+      </div>
+      <p id="fb-note" role="status" style="font-size:14px;line-height:1.5;margin-top:12px" hidden></p>
+    </form>
+  </div>
+
   <!-- Notifications (placeholder) -->
   <div class="section">
     <div class="section-title">Notifications</div>
@@ -398,15 +429,15 @@ function showMsg(text, type = 'error') {
 
   document.getElementById('display-email').textContent = currentUser.email;
 
-  const { data: p } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+  const { data: p } = await sb.rpc('get_my_profile').maybeSingle();   // own row only; visitors read public_profiles (R2, ledger 1636)
   if (p) {
     profile = p;
     document.getElementById('display-username').textContent = p.username || '-';
     document.getElementById('f-first').value = p.first_name || '';
     document.getElementById('f-last').value = p.last_name || '';
     document.getElementById('f-bio').value = p.bio || '';
-    document.getElementById('f-city').value = p.location_city || '';
-    document.getElementById('f-state').value = p.location_state || '';
+    document.getElementById('f-owned').value = p.owned_by || '';
+    document.getElementById('f-based').value = p.based_in || '';
     document.getElementById('f-ig').value = p.social_instagram || '';
     document.getElementById('f-x').value = p.social_x || '';
     document.getElementById('f-yt').value = p.social_youtube || '';
@@ -462,7 +493,7 @@ function showMsg(text, type = 'error') {
 
   // Tier cap: FREE/PLUS = 1, APEX = 3 (mirrors vehicle_cap_for() in the DB,
   // which is what actually enforces it inside create_vehicle).
-  const cap = ((p.membership_tier || 'free').toLowerCase() === 'apex') ? 3 : 1;
+  const cap = (((p && p.membership_tier) || 'free').toLowerCase() === 'apex') ? 3 : 1;
   if ((vehicles || []).length >= cap) {
     document.getElementById('nav-add-vehicle').hidden = true;
     document.getElementById('nav-add-vehicle-m').hidden = true;
@@ -504,6 +535,7 @@ function showMsg(text, type = 'error') {
         </div>
         <div class="vehicle-actions">
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View</a>
+          <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">Edit Mods</a>
           <a href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(v.id)}" class="btn btn-primary" style="font-size:12px;padding:6px 12px;">+ Add Mod</a>
         </div>
         <button type="button" class="btn btn-ghost qr-toggle" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
@@ -561,6 +593,16 @@ document.getElementById('form-profile').addEventListener('submit', async e => {
     if (v === undefined) { if (!firstBad) firstBad = input; }
     else sx[input.dataset.sx] = v;
   });
+  // Public fields: the database enforces the same rules (20261216070000).
+  const pubCheck = (id, test, text) => {
+    const el = document.getElementById(id), err = document.getElementById(id + '-err'), v = el.value.trim().replace(/\s+/g, ' ');
+    const bad = v && (v.length < 2 ? 'Use at least 2 characters, or leave it blank.' : /[<>]/.test(v) || test(v) ? text : '');
+    err.textContent = bad || ''; err.hidden = !bad;
+    if (bad) { el.setAttribute('aria-invalid', 'true'); if (!firstBad) firstBad = el; } else el.removeAttribute('aria-invalid');
+    return v || null;
+  };
+  const ownedBy = pubCheck('f-owned', v => /\S@\S+\./.test(v) || v.replace(/\D/g, '').length >= 7, 'This is public. Use a name, nickname or handle, not an email or phone number.');
+  const basedIn = pubCheck('f-based', v => /\d/.test(v), 'This is public. Use a city or region only, with no numbers, ZIP or street address.');
   if (firstBad) { firstBad.focus(); return; }
 
   const btn = document.getElementById('btn-save');
@@ -570,8 +612,8 @@ document.getElementById('form-profile').addEventListener('submit', async e => {
     first_name: document.getElementById('f-first').value.trim() || null,
     last_name: document.getElementById('f-last').value.trim() || null,
     bio: document.getElementById('f-bio').value.trim() || null,
-    location_city: document.getElementById('f-city').value.trim() || null,
-    location_state: document.getElementById('f-state').value.trim() || null,
+    owned_by: ownedBy,
+    based_in: basedIn,
     social_instagram: sx.instagram,
     social_x: sx.x,
     social_youtube: sx.youtube,
@@ -602,6 +644,26 @@ document.getElementById('form-pw').addEventListener('submit', async e => {
   showMsg('Password updated.', 'success');
   document.getElementById('f-pw').value = '';
   document.getElementById('f-pw2').value = '';
+});
+
+// Suggestion box: insert-only; the database limits it to five a day and refuses offensive wording.
+document.getElementById('form-fb').addEventListener('submit', async e => {
+  e.preventDefault();
+  const note = document.getElementById('fb-note'), btn = document.getElementById('btn-fb'), box = document.getElementById('fb-msg');
+  const tell = (text, good) => { note.textContent = text; note.style.color = good ? '#a8c070' : '#f07070'; note.hidden = false; };
+  const message = box.value.trim();
+  if (message.length < 5) return tell('Please write a little more first.');
+  btn.disabled = true;
+  const { error } = await sb.from('member_feedback').insert({ kind: document.getElementById('fb-kind').value, message });
+  btn.disabled = false;
+  if (error) {
+    const m = error.message || '';
+    return tell(m.startsWith('FEEDBACK_LIMIT') ? 'Thanks, that is five today. Please send more tomorrow.'
+      : m.startsWith('BLOCKED_WORDS') ? 'Please remove the offensive language to send this.'
+      : 'Could not send that. Please try again.');
+  }
+  box.value = '';
+  tell('Sent. Thank you for helping build BuildBio.', true);
 });
 
 // Delete account
@@ -863,6 +925,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   <span>&copy; 2026 BuildBio</span>
   <a href="/terms.html">Terms</a>
   <a href="/privacy.html">Privacy</a>
+  <span class="mfoot-note">Build data is owner-submitted and not verified by BuildBio.</span>
 </footer>
 </body>
 </html>

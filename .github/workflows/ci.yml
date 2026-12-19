@@ -76,6 +76,7 @@ jobs:
               while ((m = re.exec(html))) {
                 i++;
                 if (/\bsrc\s*=/.test(m[1])) continue;      // external scripts: skipped
+                if (/\btype\s*=\s*[\x22\x27]?(?!(text\/javascript|application\/javascript|module)\b)/i.test(m[1])) continue;   // JSON-LD, templates: not JS
                 if (!m[2].trim()) continue;
                 blocks++;
                 const tmp = path.join(os.tmpdir(), `inline_${blocks}.js`);
