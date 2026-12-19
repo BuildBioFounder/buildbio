@@ -1,11 +1,12 @@
 # BuildBio — live as of 2026-10-15 (founder ruling: site live, not yet advertised,
 # organic discovery welcome). The content pages are crawlable. Account and auth-flow
 # pages carry <meta name="robots" content="noindex,nofollow"> (2026-12-03); they are
-# crawlable so the noindex is seen. Only the dormant teaser and the API are disallowed.
+# crawlable so the noindex is seen. /index.html redirects to / (middleware.js), so it
+# stays crawlable and search engines follow the redirect. Only the API is disallowed.
 
 User-agent: *
 Allow: /
-Disallow: /index.html
 Disallow: /api/
 
 Sitemap: https://buildbio.app/sitemap.xml
+Sitemap: https://buildbio.app/sitemap-builds.xml

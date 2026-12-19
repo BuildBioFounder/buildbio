@@ -360,6 +360,30 @@
     </form>
   </div>
 
+  <!-- Suggestion box (founder 2026-12-18, ledger 1664) -->
+  <div class="section" id="suggestions">
+    <div class="section-title">Suggestion Box</div>
+    <p style="font-size:14px;color:var(--text-dim);margin-bottom:14px;line-height:1.5">Tell BuildBio what to build or fix next. The founder reads every one.</p>
+    <form id="form-fb">
+      <div class="field">
+        <label for="fb-kind">What is it?</label>
+        <select id="fb-kind" style="width:100%;min-height:44px;background:var(--dark2,#1a1a1a);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit">
+          <option value="idea">A feature I want</option>
+          <option value="problem">Something is not working</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fb-msg">Your suggestion</label>
+        <textarea id="fb-msg" maxlength="2000" placeholder="What would make BuildBio better for you?"></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-ghost" id="btn-fb">Send Suggestion</button>
+      </div>
+      <p id="fb-note" role="status" style="font-size:14px;line-height:1.5;margin-top:12px" hidden></p>
+    </form>
+  </div>
+
   <!-- Notifications (placeholder) -->
   <div class="section">
     <div class="section-title">Notifications</div>
@@ -511,6 +535,7 @@ function showMsg(text, type = 'error') {
         </div>
         <div class="vehicle-actions">
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View</a>
+          <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">Edit Mods</a>
           <a href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(v.id)}" class="btn btn-primary" style="font-size:12px;padding:6px 12px;">+ Add Mod</a>
         </div>
         <button type="button" class="btn btn-ghost qr-toggle" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
@@ -619,6 +644,26 @@ document.getElementById('form-pw').addEventListener('submit', async e => {
   showMsg('Password updated.', 'success');
   document.getElementById('f-pw').value = '';
   document.getElementById('f-pw2').value = '';
+});
+
+// Suggestion box: insert-only; the database limits it to five a day and refuses offensive wording.
+document.getElementById('form-fb').addEventListener('submit', async e => {
+  e.preventDefault();
+  const note = document.getElementById('fb-note'), btn = document.getElementById('btn-fb'), box = document.getElementById('fb-msg');
+  const tell = (text, good) => { note.textContent = text; note.style.color = good ? '#a8c070' : '#f07070'; note.hidden = false; };
+  const message = box.value.trim();
+  if (message.length < 5) return tell('Please write a little more first.');
+  btn.disabled = true;
+  const { error } = await sb.from('member_feedback').insert({ kind: document.getElementById('fb-kind').value, message });
+  btn.disabled = false;
+  if (error) {
+    const m = error.message || '';
+    return tell(m.startsWith('FEEDBACK_LIMIT') ? 'Thanks, that is five today. Please send more tomorrow.'
+      : m.startsWith('BLOCKED_WORDS') ? 'Please remove the offensive language to send this.'
+      : 'Could not send that. Please try again.');
+  }
+  box.value = '';
+  tell('Sent. Thank you for helping build BuildBio.', true);
 });
 
 // Delete account

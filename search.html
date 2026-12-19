@@ -12,16 +12,21 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BuildBio Search — Find vehicles, brands, and parts across the BuildBio database.">
-  <title>BuildBio — Search</title>
+  <title>Search Builds, Parts and Brands | BuildBio</title>
+  <meta name="description" content="Search BuildBio for vehicles, aftermarket parts and brands.">
   <link rel="canonical" href="https://buildbio.app/search.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BuildBio">
-  <meta property="og:title" content="BuildBio — Search">
-  <meta property="og:description" content="BuildBio Search — Find vehicles, brands, and parts across the BuildBio database.">
+  <meta property="og:title" content="Search Builds, Parts and Brands | BuildBio">
+  <meta property="og:description" content="Search BuildBio for vehicles, aftermarket parts and brands.">
   <meta property="og:url" content="https://buildbio.app/search.html">
   <meta property="og:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
+  <meta property="og:image:width" content="1408">
+  <meta property="og:image:height" content="768">
+  <meta property="og:image:alt" content="Modified trucks and SUVs parked around a campfire at sunset">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Search Builds, Parts and Brands | BuildBio">
+  <meta name="twitter:description" content="Search BuildBio for vehicles, aftermarket parts and brands.">
   <meta name="twitter:image" content="https://buildbio.app/images/bg/web/overland-camp-fire.jpg">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0D0D0D">
@@ -123,6 +128,7 @@
     .finder-label.olive{color:var(--olive-light)}
     .finder-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .finder-grid .span2{grid-column:1 / -1}
+    .part-stat{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--muted,#9aa0a6)}.part-stat strong{color:var(--orange,#E85D2C)}
     .finder-field{display:flex;flex-direction:column;gap:4px;min-width:0}
     .finder-field label{font-size:12px;color:var(--muted)}
     .finder-select,.finder-input{width:100%;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-l);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-size:16px;outline:none;transition:border-color .2s}
@@ -137,7 +143,7 @@
     .search-form.everything{max-width:none}
     @media(min-width:641px){
       .finder{padding:18px 20px}
-      .finder-grid{grid-template-columns:110px 1fr 1fr 1.3fr}
+      .finder-grid{grid-template-columns:100px 1fr 1fr 1fr 1.3fr}
       .finder-grid .span2{grid-column:auto}
       .finder-actions .search-btn{flex:0 0 auto}
     }
@@ -300,6 +306,10 @@
           <select class="finder-select" id="fModel" disabled><option value="">Any model</option></select>
         </div>
         <div class="finder-field">
+          <label for="fColor">Color</label>
+          <input class="finder-input" type="search" id="fColor" placeholder="e.g. Lunar Rock" autocomplete="off" maxlength="40" enterkeyhint="search">
+        </div>
+        <div class="finder-field span2">
           <label for="fPart">Part or brand</label>
           <input class="finder-input" type="search" id="fPart" placeholder="e.g. RCI, bumper" autocomplete="off" maxlength="60" enterkeyhint="search">
         </div>
@@ -355,7 +365,7 @@
       <a href="/shop.html" class="flink">Shop</a>
       <a href="/community.html" class="flink">Community</a>
       <a href="/mission.html" class="flink">Mission</a>
-      <a href="https://buildbio.app/v/457f9622" class="flink">Sample profile</a>
+      <a href="https://buildbio.app/v/457f9622?src=web" class="flink">Sample profile</a>
       <a href="/privacy.html" class="flink">Privacy</a>
       <a href="/terms.html" class="flink">Terms</a>
       <a href="/affiliate-disclosure.html" class="flink">Affiliate Disclosure</a>
@@ -457,6 +467,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   const initMake = params.get('make') || '';
   const initModel = params.get('model') || '';
   const initPart = params.get('part') || '';
+  const initColor = params.get('color') || '';
   const initWho = params.get('who') || '';
 
   // Shared columns for every vehicle card. Owner + mod count come in as embeds.
@@ -506,6 +517,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   const fMake = document.getElementById('fMake');
   const fModel = document.getElementById('fModel');
   const fPart = document.getElementById('fPart');
+  const fColor = document.getElementById('fColor');
 
   const ACRONYM_MAKES = ['BMW', 'GMC', 'RAM', 'MG', 'AMC', 'BYD', 'VW', 'DS', 'TVR'];
   function titleMake(s) {
@@ -551,7 +563,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     const years = [];
     for (let y = top; y >= 1960; y--) years.push({ value: String(y), label: String(y) });
     setOptions(fYear, 'Any year', years, false);
-    fPart.value = pre.part || '';
+    fPart.value = pre.part || ''; fColor.value = pre.color || '';
     if (pre.year) { selectValue(fYear, String(parseInt(pre.year, 10) || '')); await loadMakes(fYear.value); }
     if (pre.make) { selectValue(fMake, pre.make, titleMake(pre.make)); if (fYear.value) await loadModels(fYear.value, fMake.value); }
     if (pre.model) { selectValue(fModel, pre.model); }
@@ -564,22 +576,23 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
       year: (fYear.value || '').replace(/[^0-9]/g, '').slice(0, 4),
       make: cleanTerm(fMake.value),
       model: cleanTerm(fModel.value),
-      part: cleanTerm(fPart.value)
+      part: cleanTerm(fPart.value),
+      color: cleanTerm(fColor.value)
     };
   }
   function clearBuildFilters() {
-    fYear.value = ''; fPart.value = '';
+    fYear.value = ''; fPart.value = ''; fColor.value = '';
     loadMakes('');
     const url = new URL(window.location);
-    ['year', 'make', 'model', 'part'].forEach(function (k) { url.searchParams.delete(k); });
+    ['year', 'make', 'model', 'part', 'color'].forEach(function (k) { url.searchParams.delete(k); });
     window.history.pushState({}, '', url);
   }
 
   function handleBuildSearch(e) {
     e.preventDefault();
     const f = readBuildFilters();
-    if (!f.year && !f.make && !f.model && !f.part) {
-      document.getElementById('searchContext').innerHTML = 'Pick a year, make, model, or type a part to find builds.';
+    if (!f.year && !f.make && !f.model && !f.part && !f.color) {
+      document.getElementById('searchContext').innerHTML = 'Pick a year, make, model or color, or type a part to find builds.';
       return false;
     }
     const url = new URL(window.location);
@@ -588,6 +601,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     if (f.make) url.searchParams.set('make', f.make);
     if (f.model) url.searchParams.set('model', f.model);
     if (f.part) url.searchParams.set('part', f.part);
+    if (f.color) url.searchParams.set('color', f.color);
     window.history.pushState({}, '', url);
     runBuildSearch(f, 0);
     return false;
@@ -597,7 +611,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   async function runBuildSearch(f, offset) {
     const seq = ++buildSeq; whoSeq++;
     const section = document.getElementById('resultsSection');
-    const label = [f.year, f.make ? titleMake(f.make) : '', f.model].filter(Boolean).join(' ');
+    const label = [f.color, f.year, f.make ? titleMake(f.make) : '', f.model].filter(Boolean).join(' ');
     document.getElementById('filterPills').innerHTML = '';
     document.getElementById('searchContext').innerHTML = 'Builds' + (label ? ' for <strong>' + escapeHtml(label) + '</strong>' : '')
       + (f.part ? ' with <em>' + escapeHtml(f.part) + '</em>' : '');
@@ -611,9 +625,11 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     if (f.year) qb = qb.eq('year', f.year);
     if (f.make) qb = qb.ilike('make', f.make);     // no wildcards: case-insensitive exact (catalog stores UPPERCASE)
     if (f.model) qb = qb.ilike('model', f.model);
+    if (f.color) qb = qb.ilike('color', '%' + f.color + '%');
     if (f.part) qb = qb.or('brand.ilike.%' + f.part + '%,product_name.ilike.%' + f.part + '%', { referencedTable: 'm' });
     const { data, error } = await qb.order('created_at', { ascending: false }).range(offset, offset + PAGE);
     if (seq !== buildSeq) return;
+    if (offset === 0 && f.part) showPartStat(f, seq);
     const rows = error ? [] : (data || []);
     const hasMore = rows.length > PAGE;
     const page = rows.slice(0, PAGE);
@@ -645,12 +661,24 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     }
   }
 
+  // "What other owners chose" (founder 2026-12-17, ledger 1649). The database answers only for a make and model
+  // with at least 10 public builds, so a percentage is never drawn from a handful of cars. No answer, no line.
+  async function showPartStat(f, seq) {
+    const { data, error } = await sb.rpc('part_popularity', { p_part: f.part, p_make: f.make || null, p_model: f.model || null });
+    if (seq !== buildSeq || error || !data || !data.length) return;
+    const lines = data.map(function (r) {
+      return '<strong>' + r.pct + '%</strong> of ' + escapeHtml(titleMake(r.make) + ' ' + r.model) + ' builds on BuildBio run <em>' + escapeHtml(f.part) + '</em> (' + r.builds_with + ' of ' + r.builds_total + ')';
+    });
+    document.getElementById('searchContext').insertAdjacentHTML('beforeend', '<span class="part-stat">' + lines.join('<br>') + '</span>');
+  }
+
   // Card for one vehicle row. Every DB value is escaped; the photo only renders from our own storage host (CSP img-src).
   function buildCardHtml(v) {
     const name = [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ');
     const count = Array.isArray(v.mods) ? v.mods.length : null;
     const owner = v.owner && v.owner.username ? v.owner.username : '';
-    const href = v.vehicle_public_id ? '/v/' + encodeURIComponent(v.vehicle_public_id) : '/vehicle-profile.html?id=' + encodeURIComponent(v.id);
+    // ?src=web: a tap from search is a website visit, not a QR scan (the scan count must count scans).
+    const href = v.vehicle_public_id ? '/v/' + encodeURIComponent(v.vehicle_public_id) + '?src=web' : '/vehicle-profile.html?id=' + encodeURIComponent(v.id);
     let photo = '<div class="build-ph">No photo yet</div>';
     if (v.primary_photo) {
       const u = safeUrl(v.primary_photo);
@@ -993,14 +1021,14 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   if (initWho) {
     document.getElementById('whoInput').value = initWho;
     runWhoSearch(initWho);
-  } else if (initYear || initMake || initModel || initPart) {
-    initBuildFinder({ year: initYear, make: initMake, model: initModel, part: initPart }).then(function () {
+  } else if (initYear || initMake || initModel || initPart || initColor) {
+    initBuildFinder({ year: initYear, make: initMake, model: initModel, part: initPart, color: initColor }).then(function () {
       runBuildSearch(readBuildFilters(), 0);
     });
   } else if (initQ || initCategory || initDiscipline) {
     runSearch(initQ, initCategory, initDiscipline);
   }
-  if (!initYear && !initMake && !initModel && !initPart) initBuildFinder({});
+  if (!initYear && !initMake && !initModel && !initPart && !initColor) initBuildFinder({});
 
   function escapeHtml(str) {
     if (!str) return '';
