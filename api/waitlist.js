@@ -8,7 +8,7 @@
 // A duplicate reports success. Telling a stranger whether an address is already
 // on the list would turn this endpoint into an email-membership oracle.
 
-const { callerKey, readJsonBody, json } = require('./_vault');
+const { callerKey, readJsonBody, json } = require('./_http');
 
 const SUPABASE_URL = 'https://bicmwjtkncjkguumbidq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
