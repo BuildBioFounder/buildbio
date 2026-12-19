@@ -65,17 +65,18 @@ async function previewFor(vehicleId) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 2500);
   try {
-    const id = encodeURIComponent(vehicleId);
-    const vr = await fetch(`${SUPABASE_URL}/rest/v1/vehicles?id=eq.${id}&select=year,make,model,trim,primary_photo`, { headers: h, signal: ctl.signal });
-    const vs = vr.ok ? await vr.json() : [];
-    if (!vs || !vs[0]) return out;
-    const v = vs[0];
+    // One call, private builds included (ledger 1576); the tables list public builds only.
+    const br = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_build`, {
+      method: 'POST', headers: { ...h, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: vehicleId }), signal: ctl.signal,
+    });
+    const build = br.ok ? await br.json() : null;
+    if (!build || !build.vehicle) return out;
+    const v = build.vehicle;
     const name = [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ').trim();
     if (name) out.title = `${name} — BuildBio`;
     if (typeof v.primary_photo === 'string' && v.primary_photo.indexOf(`${SUPABASE_URL}/storage/v1/object/public/`) === 0) out.image = v.primary_photo;
-    const mr = await fetch(`${SUPABASE_URL}/rest/v1/modifications?vehicle_id=eq.${id}&select=id`, { method: 'HEAD', headers: { ...h, Prefer: 'count=exact' }, signal: ctl.signal });
-    const range = mr.headers.get('content-range') || '';
-    const n = parseInt(range.split('/')[1], 10);
+    const n = (build.mods || []).length;
     if (n > 0) out.desc = `${n} mod${n === 1 ? '' : 's'} documented. See every mod, scan the QR, find the parts.`;
   } catch (e) {
     console.error(`preview lookup failed for vehicle_id=${vehicleId}: ${e}`);

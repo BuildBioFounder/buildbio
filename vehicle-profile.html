@@ -346,7 +346,9 @@ function initials(first, last, username) {
     return;
   }
 
-  const { data: v, error: vErr } = await sb.from('vehicles').select('id, owner_id, year, make, model, trim, nickname, primary_photo, accuracy_confirmed_date, verified_build_badge, vehicle_public_id, vehicle_status, garage_visibility').eq('id', vehicleId).single();
+  // One call returns the build, private ones included (ledger 1576). The tables themselves list public builds only.
+  const { data: build, error: vErr } = await sb.rpc('get_build', { p_id: vehicleId });
+  const v = build && build.vehicle;
   if (vErr || !v) {
     document.getElementById('content').innerHTML = '<div class="loading-state">Vehicle not found. <a href="/" class="home-tap" style="color:var(--orange)">Go home</a></div>';
     return;
@@ -358,25 +360,19 @@ function initials(first, last, username) {
   }
 
   const { data: owner } = await sb.from('public_profiles').select('id, username, owned_by, based_in, membership_tier, founder_member, social_instagram, social_x, social_youtube, social_tiktok, social_facebook').eq('id', v.owner_id).single();
-  const { data: mods } = await sb.from('modifications').select('id, category, brand, product_name, part_number, ai_spec_description, installer_name, shop_location, created_at').eq('vehicle_id', v.id).or('status.is.null,status.neq.removed').order('category').order('created_at');
+  const mods = build.mods || [];
   const { data: scanTotal } = await sb.rpc('vehicle_scan_count', { p_vehicle_id: v.id });   // total only: scan rows are readable by the owner alone
-  const { data: vd } = await sb.from('vehicle_disciplines').select('disciplines(name)').eq('vehicle_id', v.id).eq('is_primary', true).limit(1);
-  const discName = vd && vd[0] && vd[0].disciplines ? vd[0].disciplines.name : '';   // primary build discipline, if any
+  const discName = build.discipline || '';   // primary build discipline, if any
   const scanCount = Number(scanTotal) || 0;
   let modCount = mods ? mods.length : 0;
 
   // Get reviews for all mods
   const modIds = (mods || []).map(m => m.id);
   let reviewMap = {};
-  if (modIds.length > 0) {
-    const { data: reviews } = await sb.from('reviews').select('modification_id, star_rating').in('modification_id', modIds);
-    if (reviews) {
-      reviews.forEach(r => {
-        if (!reviewMap[r.modification_id]) reviewMap[r.modification_id] = [];
-        reviewMap[r.modification_id].push(r.star_rating);
-      });
-    }
-  }
+  (build.reviews || []).forEach(r => {
+    if (!reviewMap[r.modification_id]) reviewMap[r.modification_id] = [];
+    reviewMap[r.modification_id].push(r.star_rating);
+  });
 
   const avgRating = modIds.length > 0 ? Object.values(reviewMap).flat().reduce((a, b) => a + b, 0) / Math.max(Object.values(reviewMap).flat().length, 1) : 0;
   const totalReviews = Object.values(reviewMap).flat().length;
