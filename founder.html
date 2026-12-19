@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>BuildBio</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="apple-touch-icon" href="/favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #E85D2C; --orange-dim: #B84820; --olive: #5C6B3A; --olive-light: #7A8C50;
+      --max: 1160px; --black: #0D0D0D; --dark: #0D0D0D; --dark-2: #161616; --dark-3: #1E1E1E; --dark-4: #2A2A2A;
+      --border: rgba(255,255,255,0.08); --border-l: #3A3A3A; --dim: #6B6B6B;
+      --text: #fff; --text-dim: #B4B2A9; --muted: #B4B2A9; --text-muted: #B4B2A9; --green: #1D9E75; --red: #e05555;
+      --font-display: 'Barlow Condensed', sans-serif; --font-body: 'DM Sans', sans-serif;
+    }
+    html { background: var(--dark); color: var(--text); font-family: var(--font-body); }
+    body { padding-top: 58px; padding-bottom: 60px; }
+
+    /* NAV (shared-components §2 — verbatim from account.html) */
+    [hidden]{display:none!important}
+    .nav{position:fixed;top:0;left:0;right:0;z-index:200;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .logo{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.3px;line-height:1;text-decoration:none;display:flex;align-items:baseline}
+    .logo-mark{height:30px;width:auto;margin-right:10px;align-self:center;flex-shrink:0}
+    .logo .BL{font-size:28px;color:var(--orange)}.logo .rb{color:var(--orange)}.logo .BL2{font-size:28px;color:var(--olive-light)}.logo .rb2{color:var(--olive-light)}
+    .nav-r{display:flex;align-items:center;gap:24px}
+    .nl{color:var(--muted);font-size:13px;text-decoration:none;transition:color .15s}.nl:hover{color:var(--text)}
+    .ncta{background:var(--orange);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;text-decoration:none;transition:opacity .15s,transform .1s;display:inline-flex;align-items:center}.ncta:hover{opacity:.88;transform:translateY(-1px)}
+    /* HAMBURGER MENU */
+    .ham{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:11px;margin-right:-10px;z-index:301;background:none;border:none;-webkit-appearance:none;appearance:none}
+    .ham span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:transform .3s,opacity .3s}
+    .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .ham.open span:nth-child(2){opacity:0}
+    .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .mob-menu{position:fixed;inset:0;z-index:190;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu.open{opacity:1;pointer-events:auto}
+    .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
+    .mob-menu a:hover{opacity:.8}
+    .mob-menu .mob-cta{margin-top:20px;background:rgba(0,0,0,.25);padding:16px 40px;border-radius:12px;font-size:22px}
+
+    /* MICRO-FOOTER (shared-components §3 — app page) */
+    .mfoot{max-width:var(--max,1160px);margin:32px auto 0;padding:18px 28px;border-top:1px solid var(--border);display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim,#6B6B6B)}
+    .mfoot a{color:var(--muted,#B4B2A9);text-decoration:none;padding:12px 0;display:inline-flex;align-items:center}
+    .mfoot a:hover{color:var(--text,#fff)}
+    @media(max-width:640px){.mfoot{padding:16px}}
+
+    /* TYPE WEIGHTS (shared-components §5) */
+    strong{font-weight:500}
+    h3{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+
+    /* LINE-SETTING layer 1 (shared-components §7) */
+    h1,h2,h3,.h1,.eyebrow,.page-title{text-wrap:balance}
+    p,li,.hint,.blurb,.sub,.lead,.page-sub,.empty-state{text-wrap:pretty}
+    #btn-logout, #btn-logout-m { cursor: pointer; }
+
+    .container { max-width: var(--max); margin: 0 auto; padding: 32px 20px; min-width: 0; }
+    .page-title { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+    .page-sub { font-size: 14px; color: var(--text-dim); margin-bottom: 24px; }
+    .plain { text-align: center; padding: 80px 20px; color: var(--text-dim); font-size: 16px; }
+
+    .section { background: var(--dark-3); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; min-width: 0; }
+    .section-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--olive-light); margin-bottom: 14px; }
+    .section-title .count { color: var(--text-dim); margin-left: 6px; }
+    .empty-state { padding: 16px 0; color: var(--text-dim); font-size: 14px; }
+
+    /* Stat tiles */
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .tile { background: var(--dark-3); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; }
+    .tile-n { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1; }
+    .tile-l { font-size: 12px; color: var(--text-dim); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+
+    /* Filter */
+    .filter { width: 100%; padding: 12px 14px; background: var(--dark-4); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: var(--font-body); outline: none; margin-bottom: 20px; }
+    .filter::placeholder { color: #777; }
+    .filter:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,93,44,0.1); }
+
+    /* Rows: stacked cards on a phone, a table from 760px up */
+    .rows { display: flex; flex-direction: column; gap: 10px; }
+    .row { background: var(--dark-4); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+    .cell { min-width: 0; font-size: 14px; overflow-wrap: anywhere; word-break: break-word; }
+    .cell .k { display: block; font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+    .cell.lead-cell { font-family: var(--font-display); font-weight: 700; font-size: 17px; text-transform: uppercase; letter-spacing: 0.02em; }
+    .cell.note { color: var(--text-dim); white-space: pre-wrap; }
+    .row-head { display: none; }
+
+    .badge { display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(255,255,255,0.06); color: var(--text-dim); margin-right: 4px; }
+    .badge.b-public { background: rgba(29,158,117,0.15); color: var(--green); }
+    .badge.b-private { background: rgba(232,93,44,0.15); color: var(--orange); }
+    .badge.b-warn { background: rgba(224,85,85,0.15); color: var(--red); }
+
+    /* Builds grid */
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .build { background: var(--dark-4); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
+    .build-photo { aspect-ratio: 16 / 10; background: var(--dark-2); display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 13px; overflow: hidden; }
+    .build-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .build-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .build-title { font-family: var(--font-display); font-weight: 700; font-size: 18px; text-transform: uppercase; overflow-wrap: anywhere; }
+    .build-meta { font-size: 13px; color: var(--text-dim); overflow-wrap: anywhere; }
+    .build-link { color: var(--orange); font-size: 14px; font-weight: 500; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    .build-link:hover { text-decoration: underline; }
+
+    @media (min-width: 520px) {
+      .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 760px) {
+      .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rows.t-accounts .row { grid-template-columns: 1.1fr 1.8fr .7fr .5fr 1fr 1fr; align-items: center; gap: 12px; }
+      .rows.t-accounts .row-head { display: grid; background: none; border: none; padding: 0 14px; }
+      .rows.t-accounts .row-head .cell { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+      .rows.t-accounts .row:not(.row-head) .cell .k { display: none; }
+    }
+    @media (min-width: 1000px) {
+      .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .nav { padding: 0 16px; }
+      .nav-r .nl { display: none; }
+      .nav-r .ncta { display: none; }
+      .ham { display: flex; }
+      .ncta { padding: 12px 16px; font-size: 13px; min-height: 44px; }
+      .container { padding: 24px 14px; }
+      .section { padding: 14px; }
+    }
+
+    /* ── Mobile-first base (founder standard 2026-08-16) ──────────────────
+       Appended last so it wins the cascade. */
+    body { font-size: 16px; }
+    input, select, textarea { font-size: 16px !important; }
+    img { max-width: 100%; height: auto; }
+    .build-photo img { height: 100%; }
+    .btn, .mod-btn, button, select { min-height: 44px; }
+    .nav .logo { padding: 8px 0; }
+    a.nl, a.flink, .mfoot a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
+  <div class="nav-r">
+    <a href="/how-it-works.html" class="nl">How it works</a>
+    <a href="/#features" class="nl">Features</a>
+    <a href="/pricing.html" class="nl">Pricing</a>
+    <a href="/shop.html#merch" class="nl">Merch</a>
+    <a href="/search.html" class="nl">Search</a>
+    <a href="/account.html" class="nl">Account</a>
+    <a class="ncta" id="btn-logout" role="button" tabindex="0">Sign Out</a>
+    <button type="button" class="ham" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mob-menu" id="mobMenu">
+  <a href="/how-it-works.html">How It Works</a>
+  <a href="/#features">Features</a>
+  <a href="/pricing.html">Pricing</a>
+  <a href="/shop.html#merch">Merch</a>
+  <a href="/search.html">Search</a>
+  <a href="/account.html">Account</a>
+  <a class="mob-cta" id="btn-logout-m" role="button" tabindex="0">Sign Out</a>
+</div>
+
+<div class="container">
+  <div class="plain" id="state">Loading</div>
+  <div id="dash" hidden>
+    <h1 class="page-title" id="title"></h1>
+    <p class="page-sub" id="stamp"></p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <label for="filter" hidden>Filter accounts and builds</label>
+    <input class="filter" id="filter" type="search" placeholder="Filter accounts and builds" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+    <section class="section">
+      <h2 class="section-title">Accounts<span class="count" id="c-accounts"></span></h2>
+      <div class="rows t-accounts" id="accounts"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Builds<span class="count" id="c-builds"></span></h2>
+      <div class="grid" id="builds"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Recent mods<span class="count" id="c-mods"></span></h2>
+      <div class="rows" id="mods"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Recent scans and visits<span class="count" id="c-scans"></span></h2>
+      <div class="rows" id="scans"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Suggestions<span class="count" id="c-suggestions"></span></h2>
+      <div class="rows" id="suggestions"></div>
+    </section>
+  </div>
+</div>
+
+<script src="/assets/js/supabase.js"></script>
+<script>
+const SUPABASE_URL  = 'https://bicmwjtkncjkguumbidq.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// Every value on this page is member-typed or database-sourced. Nothing is ever inserted as HTML:
+// all text goes in through textContent, and URLs through safeUrl() onto a property, never into markup.
+function safeUrl(u){try{const p=new URL(String(u??''),location.origin);return ['http:','https:'].includes(p.protocol)?p.href:''}catch{return ''}}
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function when(t) {
+  if (!t) return 'never';
+  const d = new Date(t);
+  if (isNaN(d)) return 'never';
+  return d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function day(t) {
+  if (!t) return 'unknown';
+  const d = new Date(t);
+  if (isNaN(d)) return 'unknown';
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+function num(n) { const v = Number(n); return isFinite(v) ? v.toLocaleString() : '0'; }
+function buildTitle(b) {
+  if (!b) return 'Unknown build';
+  return [b.year, b.make, b.model, b.trim].filter(Boolean).join(' ') || 'Untitled build';
+}
+function buildHref(id) { return '/vehicle-profile.html?id=' + encodeURIComponent(id) + '&src=web'; }
+function cell(label, value, cls) {
+  const c = el('div', 'cell' + (cls ? ' ' + cls : ''));
+  if (label) c.appendChild(el('span', 'k', label));
+  c.appendChild(document.createTextNode(value === undefined || value === null || value === '' ? '-' : String(value)));
+  return c;
+}
+function fill(id, nodes, emptyText) {
+  const box = document.getElementById(id);
+  box.textContent = '';
+  if (!nodes.length) { box.appendChild(el('div', 'empty-state', emptyText)); return; }
+  nodes.forEach(n => box.appendChild(n));
+}
+function unavailable() {
+  document.getElementById('dash').hidden = true;
+  const s = document.getElementById('state');
+  s.hidden = false;
+  s.textContent = 'This page is not available.';
+}
+
+let DATA = null;
+let BUILD_BY_ID = {};
+
+function renderTiles(t) {
+  const items = [
+    ['Accounts', t.accounts], ['Builds', t.builds], ['Public builds', t.public_builds], ['Hidden builds', t.hidden_builds],
+    ['Mods', t.mods], ['Reviews', t.reviews], ['QR scans, all time', t.scans_total], ['QR scans, last 7 days', t.scans_7d],
+    ['All visits', t.visits_total], ['Waitlist', t.waitlist], ['Open suggestions', t.open_suggestions]
+  ];
+  fill('tiles', items.map(([label, n]) => {
+    const tile = el('div', 'tile');
+    tile.appendChild(el('div', 'tile-n', num(n)));
+    tile.appendChild(el('div', 'tile-l', label));
+    return tile;
+  }), '');
+}
+
+function renderAccounts(list) {
+  const head = el('div', 'row row-head');
+  ['Username', 'Email', 'Tier', 'Builds', 'Joined', 'Last sign-in'].forEach(h => head.appendChild(el('div', 'cell', h)));
+  const rows = list.map(a => {
+    const r = el('div', 'row');
+    r.appendChild(cell('', a.username || '(no username)', 'lead-cell'));
+    const em = cell('Email', a.email);
+    if (a.email && !a.email_confirmed_at) { em.appendChild(document.createTextNode(' ')); em.appendChild(el('span', 'badge b-warn', 'Not confirmed')); }
+    r.appendChild(em);
+    const tier = el('div', 'cell');
+    tier.appendChild(el('span', 'k', 'Tier'));
+    tier.appendChild(el('span', 'badge', a.membership_tier || 'free'));
+    if (a.founder_member) tier.appendChild(el('span', 'badge b-public', 'Founder member'));
+    r.appendChild(tier);
+    r.appendChild(cell('Builds', num(a.build_count)));
+    r.appendChild(cell('Joined', day(a.created_at)));
+    r.appendChild(cell('Last sign-in', when(a.last_sign_in_at)));
+    return r;
+  });
+  document.getElementById('c-accounts').textContent = '(' + list.length + ')';
+  fill('accounts', rows.length ? [head].concat(rows) : [], 'No accounts match.');
+}
+
+function renderBuilds(list) {
+  const cards = list.map(b => {
+    const card = el('div', 'build');
+    const ph = el('div', 'build-photo');
+    const src = safeUrl(b.primary_photo);
+    if (b.primary_photo && src) {
+      const img = document.createElement('img');
+      img.loading = 'lazy'; img.decoding = 'async'; img.alt = buildTitle(b);
+      img.referrerPolicy = 'no-referrer';
+      img.src = src;
+      ph.appendChild(img);
+    } else {
+      ph.textContent = 'No photo yet';
+    }
+    card.appendChild(ph);
+    const body = el('div', 'build-body');
+    body.appendChild(el('div', 'build-title', buildTitle(b)));
+    if (b.nickname) body.appendChild(el('div', 'build-meta', b.nickname));
+    const badges = el('div');
+    badges.appendChild(el('span', 'badge ' + (b.garage_visibility === 'public' ? 'b-public' : 'b-private'), b.garage_visibility === 'public' ? 'Public' : 'Hidden'));
+    if (b.vehicle_status && b.vehicle_status !== 'normal') badges.appendChild(el('span', 'badge b-warn', String(b.vehicle_status).replace(/_/g, ' ')));
+    if (b.has_vin) badges.appendChild(el('span', 'badge', 'VIN on file'));
+    body.appendChild(badges);
+    body.appendChild(el('div', 'build-meta', 'Owner: ' + (b.owner_username || 'unknown') + ' / ID ' + (b.vehicle_public_id || '-')));
+    body.appendChild(el('div', 'build-meta', num(b.mod_count) + ' mods / ' + num(b.scan_count) + ' QR scans'));
+    body.appendChild(el('div', 'build-meta', 'Added ' + day(b.created_at) + ' / Last scan ' + when(b.last_scan_at)));
+    const a = el('a', 'build-link', 'Open build');
+    a.href = buildHref(b.id);
+    a.rel = 'noopener noreferrer';
+    body.appendChild(a);
+    card.appendChild(body);
+    return card;
+  });
+  document.getElementById('c-builds').textContent = '(' + list.length + ')';
+  fill('builds', cards, 'No builds match.');
+}
+
+function buildLinkCell(id) {
+  const c = el('div', 'cell');
+  c.appendChild(el('span', 'k', 'Build'));
+  const b = BUILD_BY_ID[id];
+  const a = el('a', 'build-link', b ? buildTitle(b) + (b.owner_username ? ' (' + b.owner_username + ')' : '') : 'Unknown build');
+  a.href = buildHref(id);
+  a.rel = 'noopener noreferrer';
+  c.appendChild(a);
+  return c;
+}
+
+function renderMods(list) {
+  const rows = list.map(m => {
+    const r = el('div', 'row');
+    r.appendChild(cell('', [m.brand, m.product_name].filter(Boolean).join(' ') || 'Unnamed part', 'lead-cell'));
+    const meta = el('div', 'cell');
+    meta.appendChild(el('span', 'badge', m.category || 'Uncategorised'));
+    if (m.status === 'removed') meta.appendChild(el('span', 'badge b-warn', 'Removed'));
+    meta.appendChild(document.createTextNode(' ' + when(m.created_at)));
+    r.appendChild(meta);
+    r.appendChild(buildLinkCell(m.build_id));
+    if (m.notes) r.appendChild(cell('Notes', m.notes, 'note'));
+    const inst = [m.installer_name, m.installer_location, m.installer_phone].filter(Boolean).join(' / ');
+    if (inst) r.appendChild(cell('Installer', inst));
+    if (m.installer_website) r.appendChild(cell('Installer website', m.installer_website));
+    return r;
+  });
+  document.getElementById('c-mods').textContent = '(latest ' + list.length + ')';
+  fill('mods', rows, 'No mods yet.');
+}
+
+function sourceLabel(s) {
+  return ({ qr: 'QR scan', email: 'Email link', share: 'Shared link', web: 'Website' })[s] || 'Other';
+}
+function renderScans(list) {
+  const rows = list.map(s => {
+    const r = el('div', 'row');
+    const top = el('div', 'cell');
+    top.appendChild(el('span', 'badge ' + (s.source === 'qr' ? 'b-public' : ''), sourceLabel(s.source)));
+    top.appendChild(document.createTextNode(' ' + when(s.scan_timestamp)));
+    r.appendChild(top);
+    r.appendChild(buildLinkCell(s.build_id));
+    return r;
+  });
+  document.getElementById('c-scans').textContent = '(latest ' + list.length + ')';
+  fill('scans', rows, 'No scans yet.');
+}
+
+function renderSuggestions(list) {
+  const rows = list.map(f => {
+    const r = el('div', 'row');
+    const top = el('div', 'cell');
+    top.appendChild(el('span', 'badge', f.kind || 'idea'));
+    top.appendChild(el('span', 'badge ' + (f.status === 'new' ? 'b-private' : ''), f.status || 'new'));
+    top.appendChild(document.createTextNode(' ' + (f.username || 'deleted account') + ' / ' + when(f.created_at)));
+    r.appendChild(top);
+    r.appendChild(cell('', f.message, 'note'));
+    return r;
+  });
+  document.getElementById('c-suggestions').textContent = '(' + list.length + ')';
+  fill('suggestions', rows, 'No suggestions yet.');
+}
+
+function applyFilter() {
+  if (!DATA) return;
+  const q = document.getElementById('filter').value.trim().toLowerCase();
+  const hit = parts => !q || parts.filter(Boolean).join(' ').toLowerCase().includes(q);
+  renderAccounts((DATA.accounts || []).filter(a => hit([a.username, a.email, a.membership_tier])));
+  renderBuilds((DATA.builds || []).filter(b => hit([b.year, b.make, b.model, b.trim, b.nickname, b.owner_username, b.vehicle_public_id, b.garage_visibility === 'public' ? 'public' : 'hidden', b.vehicle_status])));
+}
+
+(async () => {
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (e) { session = null; }
+  if (!session) { window.location.href = '/login.html'; return; }
+
+  let data = null, error = null;
+  try { ({ data, error } = await sb.rpc('founder_overview')); } catch (e) { error = e; }
+  // NOT_AUTHORIZED, a missing function, a network failure: all show the same plain line and nothing else.
+  if (error || !data || typeof data !== 'object') { unavailable(); return; }
+
+  DATA = data;
+  BUILD_BY_ID = {};
+  (data.builds || []).forEach(b => { BUILD_BY_ID[b.id] = b; });
+
+  document.title = 'BuildBio — Founder dashboard';
+  document.getElementById('title').textContent = 'Founder dashboard';
+  document.getElementById('stamp').textContent = 'Private to the founder. Read ' + when(data.generated_at) + '.';
+  renderTiles(data.totals || {});
+  applyFilter();
+  renderMods(data.recent_mods || []);
+  renderScans(data.recent_scans || []);
+  renderSuggestions(data.suggestions || []);
+  document.getElementById('filter').addEventListener('input', applyFilter);
+  document.getElementById('state').hidden = true;
+  document.getElementById('dash').hidden = false;
+})();
+
+async function signOut() { try { await sb.auth.signOut(); } catch (e) {} window.location.href = '/login.html'; }
+['btn-logout', 'btn-logout-m'].forEach(id => {
+  const b = document.getElementById(id);
+  b.addEventListener('click', signOut);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); signOut(); } });
+});
+
+function toggleMenu(){var h=document.querySelector('.ham'),m=document.getElementById('mobMenu');var o=m.classList.toggle('open');h.classList.toggle('open',o);h.setAttribute('aria-expanded',o?'true':'false');document.body.style.overflow=o?'hidden':''}
+document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('click',function(){var h=document.querySelector('.ham'),m=document.getElementById('mobMenu');h.classList.remove('open');h.setAttribute('aria-expanded','false');m.classList.remove('open');document.body.style.overflow=''})});
+</script>
+
+<footer class="mfoot">
+  <span>&copy; 2026 BuildBio</span>
+  <a href="/terms.html">Terms</a>
+  <a href="/privacy.html">Privacy</a>
+</footer>
+</body>
+</html>
