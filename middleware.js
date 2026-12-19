@@ -1,9 +1,6 @@
 // Front door — Vercel Edge Middleware.
-// SITE LIVE (founder ruling 2026-10-15): the vault gate is retired from the
-// request path. "/" now serves the real landing page for everyone. The vault
-// teaser (index.html) and the vault APIs stay in the repo, dormant, so the
-// site can be re-darkened by reverting the commit that retired the gate
-// (the "detach" trigger).
+// SITE LIVE (founder ruling 2026-10-15). The coming-soon vault (teaser page and its APIs) was removed from the
+// repo 2026-12-19 (ledger 1668 item 9); git history keeps it.
 //
 // Founder ruling 2026-09-08 (QR path never hits a wall) is now trivially true:
 // nothing is gated.
