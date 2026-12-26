@@ -1,4 +1,5 @@
 {
+  "github": { "silent": true },
   "trailingSlash": false,
   "rewrites": [
     { "source": "/v/:pid", "destination": "/api/v/:pid" },
