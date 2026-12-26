@@ -576,7 +576,7 @@
   </div>
 </footer>
 
-<script src="/assets/js/bb-funnel.js" data-bb-step="start_open"></script>
+<script src="/assets/js/bb-funnel.js?v=20261226" data-bb-step="start_open"></script>
 <script src="/assets/js/bb-draft.js?v=20261216b"></script>
 <script>
 (function(){
@@ -920,6 +920,10 @@
   }
   window.goStep=function(n){
     if(current===1&&n>1&&!vinOk()){document.getElementById('v-vin').focus();return;}
+    // Funnel: one row per builder screen left going forward (bb-funnel sends each once per
+    // session). A jump ahead, such as Resume opening the preview, counts every screen it passes.
+    var FUNNEL_LEFT={1:'builder_vehicle',2:'builder_photos',3:'builder_mods'};
+    if(window.bbFunnel)for(var fs=current;fs<n;fs++){if(FUNNEL_LEFT[fs])window.bbFunnel.track(FUNNEL_LEFT[fs]);}
     current=n;
     document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
     document.getElementById('step'+n).classList.add('active');
@@ -1031,6 +1035,7 @@
   // password is chosen on signup.html, never carried in a URL). Replaced the
   // "preview of the save flow" alert — tester-kit finding, 2026-09-22.
   window.handleSave=function(){
+    if(window.bbFunnel)window.bbFunnel.track('save_tap');   // every tap, before the fields are checked
     var email=document.getElementById('save-email').value.trim();
     var user=document.getElementById('save-user').value.trim();
     if(!email||!user){

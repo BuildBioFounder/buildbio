@@ -1,7 +1,13 @@
 /* BuildBio build-funnel beacon (founder ask 2026-10-27).
    Records where visitors drop out between a flyer scan and a published vehicle:
-     scan_landing -> start_open -> draft_saved -> signup_open -> signup_submit
+     scan_landing -> start_open -> draft_saved -> builder_vehicle -> builder_photos
+     -> builder_mods -> save_tap -> signup_open -> signup_submit
      -> account_created -> vehicle_published
+   (builder_* and save_tap added 2026-12-26: one per builder screen left going
+    forward on start.html, plus the Save My Build tap. They need the
+    funnel_builder_steps migration in buildbio-supabase live first; until then
+    the RPC rejects them and the error is swallowed here. builder_preview is
+    allowed but reserved, nothing sends it yet.)
    One anonymous row per browser session and step, written through the
    SECURITY DEFINER RPC public.log_funnel_event (migration 20261103170000 in
    buildbio-supabase). No cookies: the session id lives in sessionStorage
@@ -25,7 +31,7 @@
   var URL_BASE = 'https://bicmwjtkncjkguumbidq.supabase.co';
   var ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
   var AUTH_KEY = 'sb-bicmwjtkncjkguumbidq-auth-token';   // supabase-js default storage key
-  var STEPS = ['scan_landing', 'start_open', 'draft_saved', 'signup_open', 'signup_submit', 'account_created', 'vehicle_published'];
+  var STEPS = ['scan_landing', 'start_open', 'builder_vehicle', 'builder_photos', 'builder_mods', 'builder_preview', 'draft_saved', 'save_tap', 'signup_open', 'signup_submit', 'account_created', 'vehicle_published'];
   var CODE_PARAMS = ['src', 'from'];
   var CODE_RE = /^[a-z0-9-]{1,32}$/;
   var CARRY_MS = 24 * 60 * 60 * 1000;
