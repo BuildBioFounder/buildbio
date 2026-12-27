@@ -294,7 +294,7 @@ function showDraftCard(user, existing) {
     + (discName ? ' · ' + discName : '');
   document.getElementById('draft-meta').textContent =
     mods + (mods === 1 ? ' mod' : ' mods') + ' · ' +
-    (target && target.primary_photo ? 'your current profile photo stays' : (draft.photo ? 'profile photo included' : 'no profile photo')) +
+    (target && target.primary_photo ? 'your current profile photo stays' : (draft.photo ? 'profile photo included' : 'no profile photo yet: your build shows in search once you add one in Account Settings')) +
     (draft.photosDropped ? ' · some photos were left out' : '');
 
   if (!target && !BBDraft.hasVehicle(draft) && !(draft.publish && draft.publish.vehicleId)) {

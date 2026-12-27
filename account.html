@@ -121,7 +121,8 @@
     .add-soon { font-size: 11px; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
 
     .vehicle-list { display: flex; flex-direction: column; gap: 10px; }
-    .vehicle-card { display: flex; align-items: center; justify-content: space-between; background: var(--dark-4); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; transition: border-color 0.2s; }
+    /* flex-wrap: the photo, discipline and visibility rows each take a full line under the name and buttons (they were squeezed into one row on wide screens). */
+    .vehicle-card { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: center; justify-content: space-between; background: var(--dark-4); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; transition: border-color 0.2s; }
     .vehicle-card:hover { border-color: var(--border-l); }
     .vehicle-info { }
     .vehicle-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; text-transform: uppercase; }
@@ -152,6 +153,21 @@
     .vd-msg:empty { display: none; }
     .vd-msg.ok { color: #a8c070; }
     .vd-msg.err { color: #f07070; }
+
+    /* Main photo row (founder 2026-12-27, "Photo 1": a photo is required to go public). A build with
+       no main photo stays out of search, the sitemap and the "More from" strip until it has one; its
+       own QR code always opens. This row is the one place to add or change the photo after a build exists. */
+    .vp { display: flex; align-items: center; gap: 12px; flex-basis: 100%; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .vp-thumb { width: 96px; height: 72px; flex: 0 0 auto; border-radius: 8px; border: 1px solid var(--border); background: var(--dark-3); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12px; color: var(--text-dim); text-align: center; }
+    .vp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vp-btn { min-height: 44px; font-size: 13px; padding: 10px 16px; }
+    .vp-btn:disabled { opacity: 0.6; cursor: wait; }
+    .vp-note { font-size: 12px; color: var(--text); flex-basis: 100%; line-height: 1.5; }
+    .vp-note:empty { display: none; }
+    .vp-msg { font-size: 12px; flex-basis: 100%; line-height: 1.4; }
+    .vp-msg:empty { display: none; }
+    .vp-msg.ok { color: #a8c070; }
+    .vp-msg.err { color: #f07070; }
 
     .msg { padding: 12px 14px; border-radius: 8px; font-size: 13px; line-height: 1.5; margin-bottom: 16px; display: none; }
     .msg.error { background: rgba(224,85,85,0.12); border: 1px solid rgba(224,85,85,0.3); color: #f07070; }
@@ -452,7 +468,7 @@ function showMsg(text, type = 'error') {
     if (p.founder_member) badge.textContent += ' (FOUNDER)';
   }
 
-  const { data: vehicles } = await sb.from('vehicles').select('id, year, make, model, trim, nickname, slug, vehicle_public_id, garage_visibility').eq('owner_id', currentUser.id).order('created_at', { ascending: false });
+  const { data: vehicles } = await sb.from('vehicles').select('id, year, make, model, trim, nickname, slug, vehicle_public_id, garage_visibility, primary_photo').eq('owner_id', currentUser.id).order('created_at', { ascending: false });
   const list = document.getElementById('vehicle-list');
 
   // Build discipline: the 10 public disciplines + each vehicle's current primary.
@@ -504,6 +520,10 @@ function showMsg(text, type = 'error') {
   // Garage visibility slider: click the switch or either label; persist, then re-render text.
   const GV_HINT_PRIVATE = 'Only this vehicle is shown when its QR code is scanned. It never appears with your other builds or in search.';
   const GV_HINT_PUBLIC = 'Shown alongside your other Public builds and in search. Its own QR code always works either way.';
+  // Photo required to go public (founder 2026-12-27): a Public build with no main photo is not listed yet.
+  const GV_HINT_PUBLIC_NO_PHOTO = 'Set to Public. It shows with your other Public builds and in search once it has a photo. Its own QR code always works either way.';
+  const gvHint = (vis, hasPhoto) => vis === 'private' ? GV_HINT_PRIVATE : (hasPhoto ? GV_HINT_PUBLIC : GV_HINT_PUBLIC_NO_PHOTO);
+  const VP_NOTE_NONE = 'No photo yet. A build needs a photo of the vehicle before it shows in search or with your other builds. Your QR code works either way.';
   list.addEventListener('click', async e => {
     const wrap = e.target.closest('.gv'); if (!wrap) return;
     const sw = wrap.querySelector('.gv-switch');
@@ -521,14 +541,82 @@ function showMsg(text, type = 'error') {
     sw.setAttribute('aria-checked', next === 'public' ? 'true' : 'false');
     wrap.querySelector('.gv-private').classList.toggle('on', next === 'private');
     wrap.querySelector('.gv-public').classList.toggle('on', next === 'public');
-    wrap.querySelector('.gv-hint').textContent = next === 'private' ? GV_HINT_PRIVATE : GV_HINT_PUBLIC;
+    wrap.querySelector('.gv-hint').textContent = gvHint(next, !!wrap.closest('.vehicle-card').dataset.photo);
+  });
+
+  // Main photo: add or change (founder 2026-12-27). The picture is re-encoded in the browser as a JPEG
+  // no larger than 2048px on its long edge, the same as vehicle/new.html. It is saved to the same file
+  // path the builder uses, so links that already point at the photo keep working, and the saved address
+  // carries a version tag so no page keeps showing the old picture.
+  async function shrinkImage(file, max = 2048, quality = 0.85) {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    bmp.close && bmp.close();
+    return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('encode failed')), 'image/jpeg', quality));
+  }
+  // Storage path of one of this member's own vehicle photos, or null for anything else.
+  function ownImagePath(url) {
+    const base = SUPABASE_URL + '/storage/v1/object/public/images/';
+    if (typeof url !== 'string' || url.indexOf(base) !== 0) return null;
+    let p; try { p = decodeURIComponent(url.slice(base.length).split('?')[0]); } catch (_) { return null; }
+    return p.indexOf('vehicles/' + currentUser.id + '/') === 0 ? p : null;
+  }
+  list.addEventListener('click', e => {
+    const b = e.target.closest('.vp-btn');
+    if (b) b.closest('.vp').querySelector('.vp-input').click();
+  });
+  list.addEventListener('change', async e => {
+    const input = e.target.closest('.vp-input'); if (!input) return;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const wrap = input.closest('.vp'), card = wrap.closest('.vehicle-card'), vid = wrap.dataset.vid;
+    const btn = wrap.querySelector('.vp-btn'), msg = wrap.querySelector('.vp-msg');
+    const say = (t, cls) => { msg.textContent = t; msg.className = 'vp-msg' + (cls ? ' ' + cls : ''); };
+    if (!/^image\//.test(file.type)) { say('That file is not a picture. Choose a JPG or PNG.', 'err'); return; }
+    btn.disabled = true; say('Uploading your photo...');
+    let blob = file, ext = 'jpg', type = 'image/jpeg';
+    try { blob = await shrinkImage(file); }
+    catch (_) {
+      // The browser could not read it (rare HEIC cases). The original goes up only when it is a
+      // type the photo store accepts and under 5 MB.
+      const okExt = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+      if (!okExt || file.size > 5 * 1024 * 1024) { btn.disabled = false; say('This photo could not be read on this device. Try a JPG or PNG.', 'err'); return; }
+      ext = okExt; type = file.type;
+    }
+    // Storage rule: the folder after vehicles/ must be the member's own id.
+    const path = 'vehicles/' + currentUser.id + '/' + vid + '-0.' + ext;
+    const { error: upErr } = await sb.storage.from('images').upload(path, blob, { contentType: type, upsert: true });
+    if (upErr) { btn.disabled = false; say('The photo did not upload (' + (upErr.message || 'upload failed') + '). Please try again.', 'err'); return; }
+    const url = sb.storage.from('images').getPublicUrl(path).data.publicUrl + '?v=' + Date.now().toString(36);
+    const { error } = await sb.from('vehicles').update({ primary_photo: url }).eq('id', vid).eq('owner_id', currentUser.id);
+    btn.disabled = false;
+    if (error) { say('The photo uploaded but could not be saved to your build. Please try again.', 'err'); return; }
+    // A photo kept under a different file name (an older PNG, say) is no longer shown anywhere: remove it. Best effort.
+    const oldPath = ownImagePath(card.dataset.photo);
+    if (oldPath && oldPath !== path) sb.storage.from('images').remove([oldPath]).then(null, () => {});
+    const first = !card.dataset.photo;
+    card.dataset.photo = url;
+    const thumb = wrap.querySelector('.vp-thumb');
+    thumb.textContent = '';
+    const img = document.createElement('img'); img.src = url; img.alt = 'Main photo of this build';
+    thumb.appendChild(img);
+    btn.textContent = 'Change photo'; btn.classList.remove('btn-primary'); btn.classList.add('btn-ghost');
+    wrap.querySelector('.vp-note').textContent = '';
+    const gv = card.querySelector('.gv');
+    const vis = gv.querySelector('.gv-switch').getAttribute('aria-checked') === 'true' ? 'public' : 'private';
+    gv.querySelector('.gv-hint').textContent = gvHint(vis, true);
+    say(first && vis === 'public' ? 'Photo added. Your build now shows in search.' : 'Photo saved.', 'ok');
   });
 
   if (!vehicles || vehicles.length === 0) {
     list.innerHTML = '<div class="empty-state">No vehicles yet. Add your first vehicle to get started.</div>';
   } else {
     list.innerHTML = vehicles.map(v => `
-      <div class="vehicle-card">
+      <div class="vehicle-card" data-photo="${esc(v.primary_photo || '')}">
         <div class="vehicle-info">
           <div class="vehicle-name">${esc(v.year)} ${esc(v.make)} ${esc(v.model)}${v.trim ? ' ' + esc(v.trim) : ''}</div>
           ${v.nickname ? '<div class="vehicle-nick">' + esc(v.nickname) + '</div>' : ''}
@@ -540,6 +628,13 @@ function showMsg(text, type = 'error') {
         </div>
         <button type="button" class="btn btn-ghost qr-toggle" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
         <div class="qr-panel" hidden></div>
+        <div class="vp" data-vid="${esc(v.id)}">
+          <div class="vp-thumb">${v.primary_photo ? '<img src="' + esc(safeUrl(v.primary_photo)) + '" alt="Main photo of this build">' : 'No photo yet'}</div>
+          <button type="button" class="btn ${v.primary_photo ? 'btn-ghost' : 'btn-primary'} vp-btn">${v.primary_photo ? 'Change photo' : 'Add photo'}</button>
+          <input type="file" class="vp-input" accept="image/*" hidden>
+          <span class="vp-note">${v.primary_photo ? '' : VP_NOTE_NONE}</span>
+          <span class="vp-msg" role="status" aria-live="polite"></span>
+        </div>
         <div class="vd" data-vid="${esc(v.id)}">
           <label class="vd-lbl" for="vd-${esc(v.id)}">Build discipline</label>
           <select class="vd-select" id="vd-${esc(v.id)}">${discOptions(primaryDisc[v.id] || '')}</select>
@@ -549,7 +644,7 @@ function showMsg(text, type = 'error') {
           <span class="gv-lbl gv-private${v.garage_visibility === 'private' ? ' on' : ''}">Private Garage</span>
           <button type="button" class="gv-switch" role="switch" aria-checked="${v.garage_visibility === 'private' ? 'false' : 'true'}" aria-label="Garage visibility: left is Private Garage, right is Public Garage"></button>
           <span class="gv-lbl gv-public${v.garage_visibility === 'private' ? '' : ' on'}">Public Garage</span>
-          <span class="gv-hint">${v.garage_visibility === 'private' ? GV_HINT_PRIVATE : GV_HINT_PUBLIC}</span>
+          <span class="gv-hint">${gvHint(v.garage_visibility, !!v.primary_photo)}</span>
         </div>
       </div>
     `).join('');

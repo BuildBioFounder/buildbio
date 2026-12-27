@@ -86,6 +86,9 @@
     .hero-photo { width: 100%; aspect-ratio: 4/3; background: var(--card); border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
     .hero-photo-placeholder { color: var(--text-muted); font-size: 13px; text-align: center; }
+    /* Owner only: a build with no main photo is not listed yet (founder 2026-12-27). */
+    .hero-photo-owner { display: block; max-width: 280px; margin: 8px auto 12px; padding: 0 12px; line-height: 1.5; color: var(--text); }
+    .hero-photo-add { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; font-size: 13px; }
 
     .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; display: inline-block; }
@@ -381,7 +384,9 @@ function initials(first, last, username) {
   document.getElementById('page-title').textContent = title + ' — BuildBio';
   // Each public build is its own page for search engines; a Private Garage build stays out (founder 2026-12-17, ledger 1650).
   document.querySelector('link[rel="canonical"]').href = 'https://buildbio.app/vehicle-profile.html?id=' + encodeURIComponent(v.id);
-  if (v.garage_visibility !== 'public' || v.vehicle_status === 'stolen') {
+  // A build is listed only when it is Public AND has a main photo (founder 2026-12-27). Its own QR opens either way.
+  const isListed = v.garage_visibility === 'public' && !!v.primary_photo;
+  if (!isListed || v.vehicle_status === 'stolen') {
     const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
     document.head.appendChild(robots);
   }
@@ -476,11 +481,12 @@ function initials(first, last, username) {
   // landing. Stolen vehicles are excluded (they have their own alert page).
   // Garage visibility (founder ruling 2026-09-22): a PRIVATE vehicle shows no
   // strip at all and is never listed on its siblings; only PUBLIC vehicles
-  // surface each other.
+  // surface each other. The same goes for a build with no main photo (founder 2026-12-27).
   let moreHtml = '';
-  const { data: siblings } = v.garage_visibility === 'private' ? { data: [] } : await sb.from('vehicles')
+  const { data: siblings } = !isListed ? { data: [] } : await sb.from('vehicles')
     .select('id, year, make, model, trim, nickname, primary_photo, vehicle_status')
     .eq('owner_id', v.owner_id).neq('id', v.id).neq('vehicle_status', 'stolen').eq('garage_visibility', 'public')
+    .not('primary_photo', 'is', null)
     .order('created_at', { ascending: false }).limit(6);
   if (siblings && siblings.length > 0) {
     const gated = !session;   // ledger 1503: anything beyond the scanned build prompts a FREE account
@@ -501,7 +507,7 @@ function initials(first, last, username) {
   document.getElementById('content').innerHTML = `
     <section class="hero">
       <div class="hero-photo">
-        ${v.primary_photo ? '<img src="' + esc(safeUrl(v.primary_photo)) + '" alt="' + esc(title) + '">' : '<div class="hero-photo-placeholder">No photo yet</div>'}
+        ${v.primary_photo ? '<img src="' + esc(safeUrl(v.primary_photo)) + '" alt="' + esc(title) + '">' : '<div class="hero-photo-placeholder">No photo yet' + (isOwner ? '<span class="hero-photo-owner">This build stays out of search until it has a photo. Your QR code works either way.</span><a href="/account.html" class="btn btn-primary hero-photo-add">Add a photo</a>' : '') + '</div>'}
       </div>
       <div>
         <div class="badge-row">
