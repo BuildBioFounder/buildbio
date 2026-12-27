@@ -37,14 +37,17 @@ Every page carries a cascade-last `Mobile-first base` CSS block (16px floor, bou
   revert that commit). Launch deadline 2026-10-24. No advertising until the founder says so;
   organic discovery is welcome (robots.txt and sitemap.xml opened 509c54c). Every push to main is
   a production change on the branded domain: verify against the deployed URL, not only local renders.
-- **LAUNCH-STATE COHERENCE (founder 2026-10-16, ruling 7, ledger 1599):** Only the FREE tier is
-  open. No page may present paid-tier (PLUS/APEX) benefits as live-now. Marketing surfaces tease
-  them: card bodies blurred, headlines sharp, one olive badge "APEX MEMBERS — PLAN DETAILS COMING
-  SOON" with an orange "Join free today" link (shared pattern in `assets/css/tier-tease.css`);
-  paid pricing cards keep their real founding prices but carry a COMING SOON pill and a join-free
-  CTA; copy about paid benefits is future tense ("will earn", "when APEX opens"). Exempt: terms.html
-  and affiliate-disclosure.html (factual program statements). ambassadors.html carries a banner,
-  never blur. Applies to every current and future page until tiers open.
+- **NO FUTURE-FEATURE DETAIL ON THE SITE OR IN THE TERMS (founder 2026-12-26 and 2026-12-27,
+  ledger 1676):** Only the FREE tier is open. Nothing on a public page, in the Terms, or in
+  served page source describes how a not-yet-live feature works. Name-only "coming soon,
+  notify me" lines are allowed for PLUS, APEX, merch and stickers, and for nothing else. Paid
+  pricing cards keep their founding prices and the 1-year lock (ledger 1654, 1669), a COMING
+  SOON pill and a notify-me form: no feature lists and no blur (blurred text is still readable
+  in page source). `ambassadors.html` and `affiliate-disclosure.html` were removed and their
+  addresses redirect to pricing. This narrows ledger 1544, 1599, 1616 and 1617, and legal pages
+  are no longer exempt. Applies to every current and future page until the founder says a
+  feature is live. The program rules below stay the build reference; none of them is
+  published.
 - **BB Bucks vs BB Points (load-bearing tax line):** Bucks = elected cash cut of affiliate
   rev-share only (W-9 / 1099 / Stripe Connect). Points = everything else (referrals, events,
   builds, surveys incl. paid brand surveys, rebates, streaks) — **merch-only, never cash, ever.**

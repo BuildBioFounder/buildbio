@@ -248,7 +248,7 @@
         p_slug: slug, p_idempotency_key: P.key
       }).then(function (r) {
         if (r.error) fail('vehicle', /vehicle_cap_reached/.test(r.error.message)
-          ? 'Your account already has its vehicle profile. Additional vehicle profiles are coming soon.'
+          ? 'Your account already has its vehicle profile.'
           : r.error.message);
         P.vehicleId = r.data.id; P.hadPhoto = false; persist();
         funnel('vehicle_published');
