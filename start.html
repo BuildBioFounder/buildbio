@@ -194,6 +194,20 @@
     .draft-note p{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:16px}
     .draft-note .draft-warn{font-size:13px;color:var(--dim);margin-top:-8px}
 
+    /* FINISH LATER (email me a link): optional box under Next on screen 1 */
+    .later{margin-top:28px;padding:20px;background:var(--card);border:1px solid var(--border-l);border-radius:14px}
+    .later-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;margin-bottom:12px}
+    .later-row{display:flex;gap:12px;align-items:stretch}
+    .later-row input{flex:1;min-width:0;padding:12px 16px;background:var(--dark);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+    .later-row input:focus{border-color:var(--orange)}
+    .later-row input::placeholder{color:var(--dim)}
+    .later-row .btn-secondary{flex:0 0 auto;padding:12px 20px;white-space:nowrap}
+    .later-row .btn-secondary:disabled{opacity:.6;cursor:default;transform:none}
+    .later .field-hint a{color:var(--orange);text-decoration:none}
+    .later-msg{font-size:14px;color:var(--text);line-height:1.5;margin-top:12px}
+    .later-msg.err{color:#f07070}
+    .later-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
     /* BUTTONS */
     .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 32px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer;border:none;background:var(--orange);color:#fff;transition:opacity .15s,transform .12s;width:100%}
     .btn-primary:hover{opacity:.88;transform:translateY(-2px)}
@@ -249,6 +263,9 @@
       .save-prompt{padding:28px 20px}
       .save-skip{padding:14px 16px;min-height:44px;width:100%}
       .save-fields input{padding:14px 16px;font-size:16px}
+      .later-row{flex-direction:column}
+      .later-row input{padding:14px 16px;min-height:48px}
+      .later-row .btn-secondary{width:100%}
       .step-dot{width:42px;height:42px;font-size:15px}
       .step-line{width:36px}
       .step-labels{padding:0}
@@ -401,6 +418,19 @@
     </div>
     <div class="btn-row">
       <button class="btn-primary" onclick="goStep(2)">Next</button>
+    </div>
+
+    <!-- FINISH LATER: one email with a link back to this build (optional) -->
+    <div class="later" id="laterBox">
+      <div class="later-title">Finish later?</div>
+      <label class="field-label" for="later-email">Email <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif">(optional)</span></label>
+      <div class="later-row">
+        <input type="email" id="later-email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="later-hint later-msg">
+        <button type="button" class="btn-secondary" id="laterSend">Email me a link</button>
+      </div>
+      <input type="text" id="later-hp" class="later-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="field-hint" id="later-hint">We'll send one link that opens this build on this phone. No account needed, and you can opt out from the email. <a href="/privacy.html" class="itap">Privacy Policy</a></p>
+      <p class="later-msg" id="later-msg" role="status" hidden></p>
     </div>
   </div>
 
@@ -1058,6 +1088,7 @@
   var localOnly=false;      // set by "Continue without saving"
   var photosDropped=false;  // sticky once the size cap has left photos out
   var draftPending=null;    // a draft found on load, waiting for Resume / Start over
+  var noDraftNote=false;    // the emailed link was opened where no build is saved
   var saveTimer=null;
 
   function collectDraft(){
@@ -1124,7 +1155,8 @@
   // for Resume / Start over, the first real edit means "new build".
   var stepperEl=document.querySelector('.stepper');
   function onEdit(e){
-    if(e.target.closest('#draftBanner')||e.target.closest('.save-fields'))return;
+    if(e.target.closest('#draftBanner')||e.target.closest('.save-fields')||e.target.closest('#laterBox'))return;
+    if(noDraftNote){noDraftNote=false;document.getElementById('draftBanner').style.display='none';}
     if(draftPending)resolveBanner(false);
     scheduleSave();
   }
@@ -1198,12 +1230,12 @@
     showDropWarn(photosDropped);
   }
 
-  function resolveBanner(resume){
+  function resolveBanner(resume,step){
     var d=draftPending;draftPending=null;
     document.getElementById('draftBanner').style.display='none';
     if(resume&&d){
       restoreDraft(d);
-      goStep(4);
+      goStep(step||4);
       saveNow();
     }else{
       photosDropped=false;
@@ -1214,9 +1246,30 @@
   document.getElementById('draftResume').addEventListener('click',function(){resolveBanner(true);});
   document.getElementById('draftStartOver').addEventListener('click',function(){resolveBanner(false);});
 
+  // The emailed link (?resume=1) opens the build at its first unfinished screen.
+  function firstOpenStep(d){
+    var v=d.vehicle||{};
+    if(!(v.year&&v.make&&v.model))return 1;
+    if(!(d.photo&&d.photo.dataUrl))return 2;
+    if(!BBDraft.publishableMods(d).length)return 3;
+    return 4;
+  }
+
   (function initDraft(){
+    var fromLink=false;
+    try{fromLink=new URLSearchParams(window.location.search).get('resume')==='1';}catch(e){}
     var d=BBDraft.read();
-    if(!d||!BBDraft.hasContent(d))return;
+    if(!d||!BBDraft.hasContent(d)){
+      if(fromLink){
+        // The build lives only in the browser it was started in; say so instead of showing an empty builder.
+        noDraftNote=true;
+        document.getElementById('draftBannerText').textContent="We couldn't find a saved build in this browser.";
+        document.getElementById('draftBannerSub').textContent='A build stays on the phone and browser where it was started. Open the link there, or start a new build below.';
+        document.querySelector('#draftBanner .btn-row').style.display='none';
+        document.getElementById('draftBanner').style.display='block';
+      }
+      return;
+    }
     draftPending=d;
     var v=d.vehicle||{};
     var label=(v.year&&v.make&&v.model)?(v.year+' '+v.make+' '+v.model):'build';
@@ -1224,7 +1277,71 @@
     var n=BBDraft.publishableMods(d).length;
     document.getElementById('draftBannerSub').textContent=label.charAt(0).toUpperCase()+label.slice(1)+' · '+n+' mod'+(n===1?'':'s')+(d.photo?' · photo':'')+(d.photosDropped?' · some photos left out':'');
     document.getElementById('draftBanner').style.display='block';
+    if(fromLink)resolveBanner(true,firstOpenStep(d));
   })();
+
+  /* ---------- FINISH LATER: email me a link ----------
+     Optional. Posts the address, plus the year, make and model already picked
+     (so the email can name the build), to the request_build_link RPC, which
+     emails one link back to this page. The build itself stays in this phone's
+     localStorage, so the link reopens it only here. Limits and the opt-out
+     list are enforced by the RPC (build_link_requests migration in
+     buildbio-supabase, which must be live first). */
+  var LINK_API='https://bicmwjtkncjkguumbidq.supabase.co/rest/v1/rpc/request_build_link';
+  var LINK_KEY='sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
+  var LINK_EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var LINK_REPLIES={
+    ok:'Sent. Check your inbox for a link from BuildBio.',
+    already_sent:'We already sent a link to that address today. Check your inbox and your spam folder.',
+    opted_out:'That address opted out of BuildBio build links, so we did not send one.',
+    invalid:'Enter a full email address, like you@example.com.',
+    rate_limited:"We can't send another link right now. Try again later."
+  };
+  var LINK_FAILED='We could not send the link right now. Try again in a minute.';
+  var laterBusy=false;
+  function laterMsg(t,isErr){
+    var m=document.getElementById('later-msg');
+    m.textContent=t;m.hidden=!t;m.classList.toggle('err',!!isErr);
+  }
+  function laterVehicle(){
+    // The form as it stands; a build still waiting behind the Resume banner counts too.
+    var v={year:document.getElementById('v-year').value,make:document.getElementById('v-make').value,model:document.getElementById('v-model').value};
+    if(!v.make&&draftPending&&draftPending.vehicle)v=draftPending.vehicle;
+    var y=parseInt(v.year,10);
+    return {year:isFinite(y)?y:null,make:v.make||null,model:(v.model&&v.model!=='Other')?v.model:null};
+  }
+  document.getElementById('laterSend').addEventListener('click',function(){
+    if(laterBusy)return;
+    var btn=this,input=document.getElementById('later-email'),email=input.value.trim();
+    if(!LINK_EMAIL_RE.test(email)){laterMsg(LINK_REPLIES.invalid,true);input.focus();return;}
+    if(!draftPending&&!BBDraft.hasContent(collectDraft())){
+      // Nothing to come back to yet: the email would open an empty builder.
+      laterMsg('Pick your year, make and model first, so there is a build to come back to.',true);
+      document.getElementById('v-year').focus();
+      return;
+    }
+    laterBusy=true;btn.disabled=true;btn.textContent='Sending...';laterMsg('');
+    var veh=laterVehicle();
+    // Write the draft now (not on the debounce) so the link has a build to open.
+    Promise.resolve(saveNow()).catch(function(){}).then(function(){
+      return fetch(LINK_API,{
+        method:'POST',
+        headers:{'Content-Type':'application/json',apikey:LINK_KEY},
+        credentials:'omit',
+        body:JSON.stringify({p_email:email,p_year:veh.year,p_make:veh.make,p_model:veh.model,p_hp:document.getElementById('later-hp').value})
+      });
+    }).then(function(r){
+      if(!r.ok)throw new Error('http '+r.status);
+      return r.json();
+    }).then(function(res){
+      if(LINK_REPLIES[res])laterMsg(LINK_REPLIES[res],res!=='ok'&&res!=='already_sent');
+      else laterMsg(LINK_FAILED,true);
+    }).catch(function(){
+      laterMsg(LINK_FAILED,true);
+    }).then(function(){
+      laterBusy=false;btn.disabled=false;btn.textContent='Email me a link';
+    });
+  });
 
 })();
 
