@@ -621,6 +621,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     if (f.part) cols += ', m:modifications!inner(id)';
     let qb = sb.from('vehicles').select(cols)
       .eq('garage_visibility', 'public')    // Private Garage builds are reachable only by their own QR (founder ruling 2026-09-22)
+      .not('primary_photo', 'is', null)     // a build is listed once it has a main photo (founder 2026-12-27)
       .neq('vehicle_status', 'stolen');
     if (f.year) qb = qb.eq('year', f.year);
     if (f.make) qb = qb.ilike('make', f.make);     // no wildcards: case-insensitive exact (catalog stores UPPERCASE)
@@ -695,7 +696,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
       + (meta.length ? '<div class="build-meta">' + meta.join('<span class="sep">&middot;</span>') + '</div>' : '')
       + '</div></a>';
   }
-  function isListable(v) { return v && v.garage_visibility === 'public' && v.vehicle_status !== 'stolen'; }
+  function isListable(v) { return v && v.garage_visibility === 'public' && !!v.primary_photo && v.vehicle_status !== 'stolen'; }   // photo required to be listed (founder 2026-12-27)
 
   /* ================= FIND A PARTICULAR BUILD ================= */
   const whoInput = document.getElementById('whoInput');
@@ -742,6 +743,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     const { data: cars, error: vErr } = await sb.from('vehicles').select(CARD_COLS)
       .in('owner_id', list.map(function (p) { return p.id; }))
       .eq('garage_visibility', 'public')
+      .not('primary_photo', 'is', null)
       .neq('vehicle_status', 'stolen')
       .order('created_at', { ascending: false })
       .limit(200);
@@ -833,6 +835,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
     const base = function (cols) {
       return sb.from('vehicles').select(cols)
         .eq('garage_visibility', 'public')   // Private Garage builds are reachable only by their own QR (founder ruling 2026-09-22)
+        .not('primary_photo', 'is', null)    // a build is listed once it has a main photo (founder 2026-12-27)
         .neq('vehicle_status', 'stolen');
     };
     const [byName, byPart] = await Promise.all([
@@ -891,6 +894,7 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
       .select(CARD_COLS + ', m:modifications!inner(id)')
       .eq('m.category', cat.name)
       .eq('garage_visibility', 'public')
+      .not('primary_photo', 'is', null)
       .neq('vehicle_status', 'stolen')
       .order('created_at', { ascending: false })
       .limit(50);

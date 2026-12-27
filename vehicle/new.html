@@ -222,6 +222,8 @@
       <input type="file" id="photo-input" accept="image/*" multiple hidden>
     </div>
     <div class="photo-preview" id="photo-preview"></div>
+    <!-- Photo required to go public (founder 2026-12-27): the build is listed once it has a photo. -->
+    <p class="photo-upload-text" style="margin:-4px 0 16px;line-height:1.6">Use a photo of your own vehicle. You can skip it for now: your QR code works right away, and your build shows in search once it has a photo.</p>
 
     <button type="submit" class="submit-btn" id="btn-submit">
       Create Vehicle Profile
@@ -540,7 +542,7 @@ document.getElementById('form-vehicle').addEventListener('submit', async e => {
   window.__vehicleSubmitKey = null; // creation confirmed — next add-vehicle gets a fresh key
   if (photoErr) {
     // The vehicle itself saved; only the photo did not. Say so, then go on.
-    showMsg('Vehicle created, but the photo did not upload (' + photoErr + '). You can add it from your profile. Redirecting...', 'error');
+    showMsg('Vehicle created, but the photo did not upload (' + photoErr + '). You can add it in Account Settings. Redirecting...', 'error');
     setTimeout(() => { window.location.href = `/vehicle-profile.html?id=${vehicle.id}`; }, 5000);
   } else {
     showMsg('Vehicle created! Redirecting...', 'success');
