@@ -90,6 +90,8 @@
       .nav-r .ncta{display:none}
       .ham{display:flex}
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
 
     /* ─── MICRO-FOOTER (docs/shared-components-20260922.md §3) ─── */
     .mfoot{max-width:var(--max,1160px);margin:32px auto 0;padding:18px 28px;border-top:1px solid var(--border);display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim,#6B6B6B)}
@@ -816,6 +818,38 @@ usernameInput.addEventListener('input', () => {
   }, 400);
 });
 
+// What the sign-in service or the database refuses, in plain words. The raw
+// message goes to the console only (QA 2026-12-27: members saw database wording).
+function friendlyAuth(error) {
+  const m = (error && error.message) || '';
+  const code = (error && error.code) || '';
+  console.warn('auth refused:', code, m);
+  if (code === 'user_already_exists' || /already registered|already exists/i.test(m)) return 'An account with this email already exists. Try signing in or resetting your password.';
+  if (/database error saving new user/i.test(m)) return 'That username could not be saved. It may be taken. Please choose a different one.';
+  if (code === 'weak_password' || /password should|weak password/i.test(m)) return 'Password must be at least 10 characters and include an uppercase letter, a lowercase letter, a number and a symbol.';
+  if (code === 'over_email_send_rate_limit' || /rate limit|only request this after/i.test(m)) return 'Too many tries in a short time. Wait a minute, then try again.';
+  if (code === 'email_address_invalid' || /invalid.*email|email.*invalid/i.test(m)) return 'Please enter a valid email address, like name@example.com.';
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(m)) return 'That email and password do not match. Check them and try again.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No connection. Check your signal and try again.';
+  return 'Something went wrong on our side. Please try again in a moment.';
+}
+
+// The username is checked again at the moment of sign-up: a name prefilled from the
+// builder, or one typed and submitted quickly, never ran the check above. Returns a
+// sentence to show, or '' when the name is free. A failed check lets the sign-up go on;
+// the database still refuses a taken or blocked name.
+async function usernameProblem(username) {
+  try {
+    const [{ data: taken, error: e1 }, { data: clean, error: e2 }] = await Promise.all([
+      sb.from('public_profiles').select('username').ilike('username', username).limit(1),
+      sb.rpc('text_is_clean', { p_text: username })
+    ]);
+    if (!e2 && clean === false) return 'Please choose a different username.';
+    if (!e1 && taken && taken.length > 0) return 'That username is taken. Please choose a different one.';
+  } catch (err) {}
+  return '';
+}
+
 // ── Sign Up ──
 document.getElementById('form-signup').addEventListener('submit', async e => {
   e.preventDefault();
@@ -839,6 +873,14 @@ document.getElementById('form-signup').addEventListener('submit', async e => {
   // start.html hands off email + username in the query string (never the password)
 
   setLoading(btn, true);
+  const nameIssue = await usernameProblem(username);
+  if (nameIssue) {
+    setLoading(btn, false);
+    usernameHint.textContent = nameIssue === 'Please choose a different username.' ? 'Please choose a different username' : 'Username taken';
+    usernameHint.className = 'field-hint invalid';
+    usernameInput.focus();
+    return showMsg(nameIssue);
+  }
   const { data, error } = await sb.auth.signUp({
     email,
     password,
@@ -846,13 +888,16 @@ document.getElementById('form-signup').addEventListener('submit', async e => {
   });
   setLoading(btn, false);
 
-  if (error) return showMsg(error.message);
+  if (error) return showMsg(friendlyAuth(error));
 
+  // An account that already exists comes back with no session and either no
+  // identities or an email that is already confirmed. The old test also counted any
+  // reply slower than 10 seconds as a repeat, which told brand-new members on a weak
+  // signal that their account already existed (QA 2026-12-27).
   const user = data?.user;
-  const isRepeated = !user
+  const isRepeated = !data?.session && (!user
     || user.identities?.length === 0
-    || (user.email_confirmed_at && !data.session)
-    || (user.created_at && (Date.now() - new Date(user.created_at).getTime()) > 10000);
+    || !!user.email_confirmed_at);
 
   if (isRepeated) {
     showMsg('An account with this email already exists. Try signing in or resetting your password.', 'error');
@@ -900,7 +945,7 @@ document.getElementById('forgot-pw').addEventListener('click', async e => {
   const { error } = await sb.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin + '/password-reset-confirm.html'
   });
-  if (error) return showMsg(error.message);
+  if (error) return showMsg(friendlyAuth(error));
   showMsg('Password reset link sent — check your email.', 'success');
 });
 

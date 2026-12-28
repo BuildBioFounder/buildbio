@@ -190,6 +190,8 @@
       .row-2 { grid-template-columns: 1fr; }
       .vehicle-card { flex-direction: column; align-items: flex-start; gap: 10px; }
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
   
   
   /* QR delivery — founder ruling 2026-09-08 (ledger 1545): the MVP QR is a
@@ -712,7 +714,15 @@ document.getElementById('form-profile').addEventListener('submit', async e => {
   }).eq('id', currentUser.id);
 
   btn.disabled = false; btn.textContent = 'Save Changes';
-  if (error) return showMsg(error.message);
+  if (error) {
+    // Plain words for the member; the raw message goes to the console only (QA 2026-12-27).
+    const m = error.message || '';
+    console.warn('profile save refused:', m);
+    return showMsg(/BLOCKED_WORDS/.test(m) ? 'Please remove the offensive language to save this.'
+      : /text_len|too long/i.test(m) ? 'One of the fields is too long. Please shorten it and save again.'
+      : /JWT|authentication required|not authenticated/i.test(m) ? 'Your sign-in has expired. Sign in again, then save.'
+      : 'Could not save your changes. Please try again.');
+  }
   showMsg('Profile updated.', 'success');
 });
 

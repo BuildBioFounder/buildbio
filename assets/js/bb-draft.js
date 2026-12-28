@@ -3,11 +3,13 @@
    account) and welcome.html (publishes it once the account exists). Also
    loadable in Node for the unit test (module.exports).
 
-   Shape: { version:1, savedAt, vehicle:{year,make,model,trim,color,discipline?},
+   Shape: { version:1, savedAt, vehicle:{year,make,model,trim,color,discipline?,makeTyped?,makeKept?},
             photo:{dataUrl,name}|null,
             mods:[{category,brand,part,notes,installer,shopLocation,rating,photo:{dataUrl}|null}],
-            photosDropped?, localOnly?, publish?:{key,vehicleId,photoDone,modsDone,disciplineDone} }
+            photosDropped?, localOnly?, publish?:{key,vehicleId,photoDone,modsDone,modsSaved?,disciplineDone} }
    vehicle.discipline is a disciplines.slug (optional); see DISCIPLINES below.
+   vehicle.makeTyped marks a make the member typed under "Other" (bb-makes.js);
+   makeKept remembers a "No, keep what I typed" answer so Resume does not ask again.
 
    Every storage access is wrapped: if localStorage is blocked (private mode,
    quota, disabled) the builder keeps working and the draft simply is not kept. */
@@ -107,7 +109,10 @@
     }, function () { return null; });
   }
 
-  function hasVehicle(d) { return !!(d && d.vehicle && d.vehicle.year && d.vehicle.make && d.vehicle.model); }
+  /* "Other" and the menu placeholders are not a model: older drafts could hold
+     the word Other, which was published as the model name (QA 2026-12-27). */
+  function realModel(m) { m = String(m || '').trim(); return !!m && m !== 'Other' && m !== '__manual__' && m !== '__other__'; }
+  function hasVehicle(d) { return !!(d && d.vehicle && d.vehicle.year && String(d.vehicle.make || '').trim() && d.vehicle.make !== '__other__' && realModel(d.vehicle.model)); }
   /* VIN: optional and private (ledger 1643). The database applies the same rule. */
   function cleanVin(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function vinProblem(s) {
@@ -122,6 +127,42 @@
     if (!d) return false;
     var v = d.vehicle || {};
     return !!(v.year || v.make || v.model || v.trim || v.color || v.discipline || d.photo || publishableMods(d).length);
+  }
+
+  /* A build that is partly published, reopened in the builder. The mods that
+     are already saved (the first publish.modsDone publishable ones) leave the
+     editable list and the count restarts at 0, while the vehicle id, photo and
+     discipline progress stay. Without this, editing dropped the progress and
+     the next publish saved every mod a second time, each locked for 30 days
+     (QA 2026-12-27). Returns { draft, savedMods }; never mutates its argument. */
+  function rebaseForEdit(draft) {
+    var d = JSON.parse(serialize(draft));
+    var P = d.publish;
+    if (P && P.modsDone > 0) {
+      var seen = 0, dropped = 0;
+      d.mods = (d.mods || []).filter(function (m) {
+        if (!(m && m.part && String(m.part).trim())) return true;   // unfinished rows stay editable
+        seen++;
+        if (seen <= P.modsDone) { dropped++; return false; }
+        return true;
+      });
+      P.modsSaved = (P.modsSaved || 0) + dropped;
+      P.modsDone = 0;
+    }
+    return { draft: d, savedMods: (P && P.modsSaved) || 0 };
+  }
+
+  /* A database or network refusal in plain words. The raw message goes to the
+     console for whoever debugs it, never to the member. */
+  function plainError(error) {
+    var m = (error && error.message) || String(error || '');
+    try { root.console.warn('[bb-draft] refused:', m); } catch (e) {}
+    if (/BLOCKED_WORDS/.test(m)) return 'please remove the offensive language';
+    if (/text_len|too long/i.test(m)) return 'one of its fields is too long';
+    if (/rate_limited/.test(m)) return 'too many saves at once, wait a minute';
+    if (/authentication required|JWT|not authenticated/i.test(m)) return 'your sign-in has expired, sign in again';
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'no connection, check your signal';
+    return 'something went wrong on our side';
   }
 
   function relativeTime(ts, now) {
@@ -247,6 +288,7 @@
         p_trim: v.trim || null, p_color: v.color || null, p_nickname: null,
         p_slug: slug, p_idempotency_key: P.key
       }).then(function (r) {
+        if (r.error && !/vehicle_cap_reached/.test(r.error.message)) fail('vehicle', 'Your vehicle could not be saved: ' + plainError(r.error) + '.');
         if (r.error) fail('vehicle', /vehicle_cap_reached/.test(r.error.message)
           ? 'Your account already has its vehicle profile.'
           : r.error.message);
@@ -279,13 +321,13 @@
           return sb.storage.from('images').upload(paths[i], blob, { contentType: type, upsert: true }).then(function (r) {
             if (!r.error) return paths[i];
             if (i + 1 < paths.length) return tryUpload(i + 1);
-            fail('photo', 'Your profile photo could not be uploaded (' + r.error.message + ').');
+            fail('photo', 'Your profile photo could not be uploaded: ' + plainError(r.error) + '.');
           });
         };
         photoStep = tryUpload(0).then(function (path) {
           var url = sb.storage.from('images').getPublicUrl(path).data.publicUrl;
           return sb.from('vehicles').update({ primary_photo: url }).eq('id', vid).then(function (r) {
-            if (r.error) fail('photo', r.error.message);
+            if (r.error) fail('photo', 'Your profile photo could not be saved: ' + plainError(r.error) + '.');
             P.photoDone = true; persist();
           });
         });
@@ -316,13 +358,13 @@
               installer_name: (m.installer && String(m.installer).trim()) || null,
               installer_location: (m.shopLocation && String(m.shopLocation).trim()) || null
             }).then(function (r) {
-              if (r.error) fail('mods', 'Mod ' + (i + 1) + ' could not be saved (' + r.error.message + ').');
+              if (r.error) fail('mods', 'Your mod "' + String(m.part).trim().slice(0, 60) + '" could not be saved: ' + plainError(r.error) + '.');
               P.modsDone = i + 1; persist();
             });
           });
         });
         return chain;
-      }).then(function () { return { vehicleId: vid, photoSkipped: photoSkipped }; });
+      }).then(function () { return { vehicleId: vid, photoSkipped: photoSkipped, hasPhoto: !!(P.photoDone || P.hadPhoto) }; });
     });
   }
 
@@ -330,6 +372,7 @@
     KEY: KEY, MAX_CHARS: MAX_CHARS, DISCIPLINES: DISCIPLINES, disciplineName: disciplineName, PHOTO_MAX: PHOTO_MAX, PHOTO_FALLBACK_MAX: PHOTO_FALLBACK_MAX, JPEG_Q: JPEG_Q,
     read: read, save: save, writeRaw: writeRaw, clear: clear, fit: fit, serialize: serialize,
     cleanVin: cleanVin, vinProblem: vinProblem, hasVehicle: hasVehicle, hasContent: hasContent, publishableMods: publishableMods, relativeTime: relativeTime,
+    rebaseForEdit: rebaseForEdit, plainError: plainError,
     downscaleDataUrl: downscaleDataUrl, downscaleFile: downscaleFile, dataUrlToBlob: dataUrlToBlob,
     publish: publish, _norm: norm
   };
