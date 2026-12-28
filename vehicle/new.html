@@ -122,6 +122,13 @@
     .msg.success { background: rgba(92,107,58,0.2); border: 1px solid rgba(92,107,58,0.4); color: #a8c070; }
     .msg.show { display: block; }
 
+    /* MAKE CHECK (assets/js/bb-makes.js): a typed make that is already on the list */
+    .make-check { margin-top: 10px; padding: 14px 16px; background: var(--dark-3); border: 1px solid var(--border); border-left: 3px solid var(--orange); border-radius: 10px; }
+    .make-check-text { font-size: 14px; color: var(--text); line-height: 1.5; margin-bottom: 12px; }
+    .make-check-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .make-check-btn { min-height: 44px; padding: 10px 16px; border-radius: 8px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); font-family: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+    .make-check-btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 500; }
+
     @media (max-width: 640px) {
       .nav { padding: 0 16px; }
       .nav-r .nl { display: none; }
@@ -130,6 +137,8 @@
       .ncta { padding: 12px 16px; font-size: 13px; min-height: 44px; }
       .row-2, .row-3 { grid-template-columns: 1fr; }
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
   
     /* ── Mobile-first base (founder standard 2026-08-16) ──────────────────
        Appended last so it wins the cascade. */
@@ -179,15 +188,16 @@
       </div>
       <div class="field">
         <label for="v-make">Make</label>
-        <select id="v-make" disabled><option value="">Select make</option></select>
-        <input type="text" id="v-make-manual" placeholder="e.g. Ford, Chevrolet" autocomplete="off" style="display:none;margin-top:6px">
+        <select id="v-make"><option value="">Select make</option></select>
+        <input type="text" id="v-make-manual" placeholder="Type your make" aria-label="Type your make" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" style="display:none;margin-top:6px">
+        <div class="make-check" id="v-make-check" role="status" aria-live="polite" hidden></div>
       </div>
     </div>
     <div class="row-2">
       <div class="field">
         <label for="v-model">Model</label>
         <select id="v-model" disabled><option value="">Select model</option></select>
-        <input type="text" id="v-model-manual" placeholder="e.g. Model T, Camaro" autocomplete="off" style="display:none;margin-top:6px">
+        <input type="text" id="v-model-manual" placeholder="Type your model" aria-label="Type your model" autocomplete="off" spellcheck="false" maxlength="60" style="display:none;margin-top:6px">
       </div>
       <div class="field">
         <label for="v-trim">Trim (optional)</label>
@@ -233,7 +243,8 @@
 </div>
 
 <script src="/assets/js/supabase.js"></script>
-<script src="/assets/js/bb-draft.js?v=20261216b"></script>
+<script src="/assets/js/bb-draft.js?v=20261227"></script>
+<script src="/assets/js/bb-makes.js?v=20261227"></script>
 <script>
 const SUPABASE_URL  = 'https://bicmwjtkncjkguumbidq.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
@@ -252,6 +263,17 @@ function showMsg(text, type = 'error') {
 function setLoading(btn, loading) {
   btn.disabled = loading;
   loading ? btn.classList.add('loading') : btn.classList.remove('loading');
+}
+// What the database or the network refuses, in plain words. The raw message goes to the
+// console only (QA 2026-12-27: members saw database wording).
+function plainSaveError(error) {
+  const m = (error && error.message) || '';
+  console.warn('save refused:', m);
+  if (/BLOCKED_WORDS/.test(m)) return 'Please remove the offensive language to save this.';
+  if (/text_len|too long/i.test(m)) return 'One of the fields is too long. Please shorten it and save again.';
+  if (/JWT|authentication required|not authenticated/i.test(m)) return 'Your sign-in has expired. Sign in again, then save.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No connection. Check your signal, then save again.';
+  return 'That did not save. Please try again.';
 }
 
 // Auth guard
@@ -280,110 +302,64 @@ function setLoading(btn, loading) {
   await loadDisciplines();
 })();
 
-// Cascading dropdowns
+// Year, make and model (assets/js/bb-makes.js, founder design 2026-12-27).
+// Makes: current, then closed brands, then international brands, then "Other",
+// where a typed make is checked against the list before it is kept. Models come
+// from the parts catalog for that year, then from the built-in list, then typed.
 const yearEl = document.getElementById('v-year');
 const makeEl = document.getElementById('v-make');
 const modelEl = document.getElementById('v-model');
-
-async function loadYears() {
-  for (let y = new Date().getFullYear(); y >= 1908; y--) {
-    const opt = document.createElement('option');
-    opt.value = y; opt.textContent = y;
-    yearEl.appendChild(opt);
-  }
-}
-
 const makeManual = document.getElementById('v-make-manual');
 const modelManual = document.getElementById('v-model-manual');
 
-function showManualMake() {
-  makeEl.style.display = 'none';
-  makeManual.style.display = 'block';
-  makeManual.focus();
-}
-function showManualModel() {
-  modelEl.style.display = 'none';
-  modelManual.style.display = 'block';
-  modelManual.focus();
-}
-function resetManualFields() {
-  makeEl.style.display = ''; makeManual.style.display = 'none'; makeManual.value = '';
-  modelEl.style.display = ''; modelManual.style.display = 'none'; modelManual.value = '';
-}
+async function loadYears() { BBMakes.fillYears(yearEl); }
 
-yearEl.addEventListener('change', async () => {
-  makeEl.innerHTML = '<option value="">Select make</option>';
-  modelEl.innerHTML = '<option value="">Select model</option>';
-  makeEl.disabled = true;
-  modelEl.disabled = true;
-  resetManualFields();
-  if (!yearEl.value) return;
-
-  const { data } = await sb.from('vehicle_catalog').select('make, make_tier').eq('year', parseInt(yearEl.value)).order('make').limit(10000);
-  const tierMap = new Map();
-  if (data) data.forEach(r => { if (!tierMap.has(r.make)) tierMap.set(r.make, r.make_tier); });
-  const mainstream = [...tierMap.entries()].filter(([,t]) => t === 'mainstream').map(([m]) => m).sort();
-  const oddball = [...tierMap.entries()].filter(([,t]) => t === 'oddball').map(([m]) => m).sort();
-  if (mainstream.length === 0 && oddball.length === 0) {
-    makeEl.innerHTML = '<option value="">No makes found for this year</option>';
-    showManualMake();
-    modelEl.innerHTML = '<option value="">—</option>';
-    showManualModel();
-    return;
-  }
-  mainstream.forEach(m => {
-    const opt = document.createElement('option');
-    opt.value = m; opt.textContent = m;
-    makeEl.appendChild(opt);
-  });
-  if (oddball.length > 0) {
-    const sep = document.createElement('option');
-    sep.disabled = true; sep.textContent = '── Other Marques ──';
-    makeEl.appendChild(sep);
-    oddball.forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = m; opt.textContent = m;
-      makeEl.appendChild(opt);
-    });
-  }
-  const notListed = document.createElement('option');
-  notListed.value = '__manual__'; notListed.textContent = 'Not listed — type it in';
-  makeEl.appendChild(notListed);
-  makeEl.disabled = false;
+const makeCtl = BBMakes.attach({
+  select: makeEl, input: makeManual, box: document.getElementById('v-make-check'),
+  onChange: () => { loadModels(); }
 });
 
-makeEl.addEventListener('change', async () => {
+let modelsFor = null;   // the year and make the model menu was last filled for
+async function loadModels() {
+  const year = yearEl.value, make = makeCtl.value();
+  const key = year + '|' + (makeCtl.isOther() ? 'other' : make);
+  if (key === modelsFor) return;
+  modelsFor = key;
   modelEl.innerHTML = '<option value="">Select model</option>';
-  modelEl.disabled = true;
-  modelEl.style.display = ''; modelManual.style.display = 'none'; modelManual.value = '';
-  if (!makeEl.value) return;
-  if (makeEl.value === '__manual__') {
-    showManualMake();
-    showManualModel();
-    return;
-  }
+  modelEl.disabled = true; modelEl.style.display = '';
+  modelManual.style.display = 'none'; modelManual.value = '';
+  if (makeCtl.isOther()) { modelEl.style.display = 'none'; modelManual.style.display = 'block'; return; }   // typed make: the model is typed too
+  if (!make) return;
 
-  const { data } = await sb.from('vehicle_catalog').select('model').eq('year', parseInt(yearEl.value)).eq('make', makeEl.value).order('model').limit(5000);
-  const models = data ? [...new Set(data.map(r => r.model))] : [];
-  if (models.length === 0) {
-    modelEl.innerHTML = '<option value="">No models found</option>';
-    showManualModel();
-    return;
+  let models = [];
+  if (year) {
+    const { data } = await sb.from('vehicle_catalog').select('model').eq('year', parseInt(year, 10)).eq('make', BBMakes.catalogKey(make)).order('model').limit(5000);
+    if (modelsFor !== key) return;   // year or make changed while this loaded
+    models = data ? [...new Set(data.map(r => r.model))] : [];
   }
+  if (models.length === 0) models = BBMakes.models(make);
+  if (models.length === 0) { modelEl.style.display = 'none'; modelManual.style.display = 'block'; return; }
   models.forEach(m => {
     const opt = document.createElement('option');
     opt.value = m; opt.textContent = m;
     modelEl.appendChild(opt);
   });
   const notListed = document.createElement('option');
-  notListed.value = '__manual__'; notListed.textContent = 'Not listed — type it in';
+  notListed.value = BBMakes.MANUAL; notListed.textContent = 'Not listed: type it in';
   modelEl.appendChild(notListed);
   modelEl.disabled = false;
-});
+}
 
+yearEl.addEventListener('change', () => { loadModels(); });
 modelEl.addEventListener('change', () => {
-  if (modelEl.value === '__manual__') showManualModel();
+  const manual = modelEl.value === BBMakes.MANUAL;
+  modelManual.style.display = manual ? 'block' : 'none';
+  if (manual) modelManual.focus(); else modelManual.value = '';
 });
+function modelValue() {
+  if (modelEl.style.display !== 'none' && modelEl.value && modelEl.value !== BBMakes.MANUAL) return modelEl.value;
+  return modelManual.style.display !== 'none' ? BBMakes.clean(modelManual.value, BBMakes.MODEL_MAX) : '';
+}
 
 // Disciplines
 async function loadDisciplines() {
@@ -456,8 +432,10 @@ function slugify(str) {
 document.getElementById('form-vehicle').addEventListener('submit', async e => {
   e.preventDefault();
   const year = yearEl.value;
-  const make = makeManual.style.display !== 'none' ? makeManual.value.trim() : makeEl.value;
-  const model = modelManual.style.display !== 'none' ? modelManual.value.trim() : modelEl.value;
+  // A typed make that is already on the list has to be answered first, so one brand is never saved under two spellings.
+  if (!makeCtl.validate()) { document.getElementById('v-make-check').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const make = makeCtl.value();
+  const model = modelValue();
   const trim = document.getElementById('v-trim').value.trim();
   const color = document.getElementById('v-color').value.trim();
   const nickname = document.getElementById('v-nickname').value.trim();
@@ -490,6 +468,7 @@ document.getElementById('form-vehicle').addEventListener('submit', async e => {
     p_slug: slug,
     p_idempotency_key: window.__vehicleSubmitKey
   });
+  if (vErr && !/vehicle_cap_reached/.test(vErr.message)) { setLoading(btn, false); return showMsg(plainSaveError(vErr)); }
 
   if (vErr) { setLoading(btn, false); return showMsg(/vehicle_cap_reached/.test(vErr.message) ? 'Your account already has its vehicle profile. Additional vehicle profiles are coming soon.' : vErr.message); }
 
