@@ -98,6 +98,8 @@
       .content table{font-size:12px}
       .ncta{padding:12px 16px;font-size:13px;min-height:44px}
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
 
     /* ── Mobile-first base (founder standard 2026-08-16) ──────────────────
        Appended last so it wins the cascade. */
