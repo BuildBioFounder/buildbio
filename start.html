@@ -420,7 +420,8 @@
       <button class="btn-primary" onclick="goStep(2)">Next</button>
     </div>
 
-    <!-- FINISH LATER: one email with a link back to this build (optional) -->
+    <!-- FINISH LATER: one email with a link back to this build (optional). goStep() moves this
+         box to the foot of screens 2 and 3 as the visitor goes on, so it is there on each of them. -->
     <div class="later" id="laterBox">
       <div class="later-title">Finish later?</div>
       <label class="field-label" for="later-email">Email <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif">(optional)</span></label>
@@ -959,6 +960,10 @@
     current=n;
     document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
     document.getElementById('step'+n).classList.add('active');
+    // The "Finish later?" box follows the visitor through screens 1 to 3. It is one element,
+    // so a typed address and its message carry over. The preview screen has its own save fields.
+    var lb=document.getElementById('laterBox');
+    if(lb&&n<=3)document.getElementById('step'+n).appendChild(lb);
 
     document.querySelectorAll('.step-dot').forEach(function(d){
       var s=parseInt(d.dataset.step);
@@ -1317,7 +1322,7 @@
     if(!draftPending&&!BBDraft.hasContent(collectDraft())){
       // Nothing to come back to yet: the email would open an empty builder.
       laterMsg('Pick your year, make and model first, so there is a build to come back to.',true);
-      document.getElementById('v-year').focus();
+      if(document.getElementById('step1').classList.contains('active'))document.getElementById('v-year').focus();
       return;
     }
     laterBusy=true;btn.disabled=true;btn.textContent='Sending...';laterMsg('');
