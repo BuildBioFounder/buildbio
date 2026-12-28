@@ -1364,8 +1364,9 @@
     m.textContent=t;m.hidden=!t;m.classList.toggle('err',!!isErr);
   }
   function laterVehicle(){
-    // The form as it stands; a build still waiting behind the Resume banner counts too.
-    var v={year:document.getElementById('v-year').value,make:document.getElementById('v-make').value,model:document.getElementById('v-model').value};
+    // The form as the draft reads it, so a typed make or model is sent as typed and never as
+    // the menu's own "Other" value; a build still waiting behind the Resume banner counts too.
+    var v=collectDraft().vehicle;
     if(!v.make&&draftPending&&draftPending.vehicle)v=draftPending.vehicle;
     var y=parseInt(v.year,10);
     return {year:isFinite(y)?y:null,make:v.make||null,model:(v.model&&v.model!=='Other')?v.model:null};
