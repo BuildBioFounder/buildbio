@@ -206,6 +206,8 @@
       .prod-btn{padding:14px 20px;font-size:14px;min-height:44px}
       .flink{padding:12px 0}
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
 
     /* MERCH SIGNUP (founder 2026-10-23) */
     .merch-sec{scroll-margin-top:70px}

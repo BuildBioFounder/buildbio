@@ -255,6 +255,8 @@
       .pbtn{padding:14px;min-height:44px}
       .hbtn2 .bol{width:100%;max-width:420px;padding:14px 20px}
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
 
     /* HERO SEARCH (2026-10-24) — mobile-first: stacked at 360, one row from 480 up */
     /* hero search box removed 2026-10-24 (founder: no search offer until there are profiles) */

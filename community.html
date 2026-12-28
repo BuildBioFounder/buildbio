@@ -164,6 +164,8 @@
       .flink{padding:12px 0}
       .fl2{min-height:44px;display:inline-flex;align-items:center}
     }
+    /* NAV 641-900px: the menu button stays (QA 2026-12-27). On a phone held sideways the desktop links sat on the logo and the orange button wrapped. */
+    @media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}
   
     /* TYPE WEIGHTS (Typography Law v2) */
     strong{font-weight:500}

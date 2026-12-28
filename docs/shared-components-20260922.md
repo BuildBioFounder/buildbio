@@ -50,6 +50,8 @@ Copy the block from `home.html` lines 249-266 exactly, then set the four `href`s
 - **Logo `href` is always `/`.** The middleware sends vault-cookie holders to `home.html` and everyone else to the vault. Never `index.html`, never `../index.html`.
 - **All internal links carry `.html`.** `vercel.json` has no `cleanUrls`; extensionless `/login` and `/signup` 404 for anyone past the vault.
 - The `.ham` becomes `<button type="button" class="ham" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">` with 44×44 tap size (`padding:11px`); `toggleMenu()` also flips `aria-expanded`. Copy the CSS for `.nav .logo .nav-r .nl .ncta .ham .mob-menu .mob-cta` and the ≤640 px media rules from `home.html` lines 43-48, 210-231 verbatim, adjusting only `.ham{padding:11px}` and `.ham span{width:22px}` so the button measures 44×44.
+- **Menu button up to 900 px (2026-12-27).** Every page carries one more rule right after its ≤640 px block: `@media(min-width:641px) and (max-width:900px){.nav-r .nl{display:none}.nav-r .ncta{display:none}.ham{display:flex}}`. On a phone held sideways (641 to about 900 wide) the desktop links sat on the logo and the orange button wrapped. A new page copies this rule with the nav.
+- **Make menu (2026-12-27).** Any page that asks for a vehicle make uses `assets/js/bb-makes.js` (`BBMakes.attach`): current makes, closed brands, international brands, then "Other". A typed make is checked against the list and the member confirms the switch when it is already listed. Add or move a brand in that file only.
 
 ## 3. Footer (ruling D)
 
