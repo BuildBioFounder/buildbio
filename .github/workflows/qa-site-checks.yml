@@ -1,0 +1,78 @@
+name: QA site checks
+
+# Pre-launch QA layers that need a machine on the open internet: phone widths
+# (headless Chrome), speed (Lighthouse) and load (k6), all against the live site.
+# Reads only: no sign-in and no forms, analytics and the funnel beacon are blocked,
+# and the QR address /v/ is never opened, so no scan, funnel or account rows are written.
+# Runs by hand (Actions > QA site checks > Run workflow) and on a pull request that
+# changes these QA files. It never runs on a push to main and never deploys anything.
+
+on:
+  workflow_dispatch:
+    inputs:
+      load:
+        description: 'Also run the load test (10, 50, then 200 visitors)'
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - '.github/workflows/qa-site-checks.yml'
+      - 'docs/qa/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-site-checks
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    name: Phone widths
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Every public page at 360, 375, 390, 412 and two sideways sizes
+        run: |
+          mkdir -p "$RUNNER_TEMP/qa" && cd "$RUNNER_TEMP/qa"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund puppeteer-core@23 >/dev/null
+          export CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium)"
+          echo "Chrome: $CHROME"
+          cp "$GITHUB_WORKSPACE/docs/qa/phone-widths.cjs" .
+          node phone-widths.cjs
+
+  speed:
+    name: Speed on a phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lighthouse, LTE and slow 4G
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh" && cd "$RUNNER_TEMP/lh"
+          bash "$GITHUB_WORKSPACE/docs/qa/speed.sh"
+
+  load:
+    name: Load
+    # After the other two, so the load does not skew their numbers.
+    needs: [phone, speed]
+    if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.load) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: A, 10 visitors at once
+        run: k6 run --quiet -e SCENARIO=A docs/qa/load-test.k6.js || true
+      - name: B, 50 visitors at once
+        run: k6 run --quiet -e SCENARIO=B docs/qa/load-test.k6.js || true
+      - name: C, ramp to 200 visitors
+        run: k6 run --quiet -e SCENARIO=C docs/qa/load-test.k6.js || true
