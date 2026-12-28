@@ -1,5 +1,6 @@
 // BuildBio pre-launch QA, Layer 4 (phone widths). Run by .github/workflows/qa-site-checks.yml.
 //
+// (.cjs: a plain Node script. The folder's package.json marks .js files here as ES modules, for the k6 script.)
 // Opens each public page of the live site in headless Chrome at the phone widths the QA
 // protocol names (360, 375, 390, 412) and at two sideways sizes, and measures:
 //   sideways scroll, base and input text size, small buttons, the menu, script errors, failed requests.
