@@ -1,0 +1,61 @@
+name: Weekly site check
+
+# The measuring half of BuildBio's weekly site check (cleanup decision 7, ledger 1691).
+# The check used to run on the founder's laptop. A cloud session cannot open a browser or load
+# the live site, so the measuring runs here and a cloud routine reads the result and judges it.
+#
+# What it does, once a week: every page in this repository at 360, 390 and 412 wide, the builder's
+# steps, the sign-up page's email rule, every sitemap address and internal link on the live site,
+# and the printed QR code's redirect. Details and the safeguards are at the top of
+# docs/qa/weekly-site-check.cjs.
+#
+# It only reads. It signs in nowhere, submits nothing, commits nothing and deploys nothing. In the
+# browser every request that is not a plain read is refused, so no visit, scan or account is recorded.
+# A finding keeps the run green; the run goes red only when the measuring itself broke.
+#
+# Runs Mondays at 12:00 UTC (4 AM Pacific), by hand (Actions > Weekly site check > Run workflow),
+# and on a pull request that changes these two files. It never runs on a push to main.
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/weekly-site-check.yml'
+      - 'docs/qa/weekly-site-check.cjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Measure the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Pages at 360, 390 and 412, the builder, the email rule, the live site, the printed code
+        run: |
+          mkdir -p "$RUNNER_TEMP/site-check" && cd "$RUNNER_TEMP/site-check"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund puppeteer-core@23 >/dev/null
+          export CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium)"
+          echo "Chrome: $CHROME"
+          cp "$GITHUB_WORKSPACE/docs/qa/weekly-site-check.cjs" .
+          SITE_ROOT="$GITHUB_WORKSPACE" SITE_CHECK_OUT="$RUNNER_TEMP/site-check/site-check-result.json" node weekly-site-check.cjs
+      - name: Keep the full table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-check-result
+          path: ${{ runner.temp }}/site-check/site-check-result.json
+          if-no-files-found: ignore
+          retention-days: 90
