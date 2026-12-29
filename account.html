@@ -622,7 +622,7 @@ function showMsg(text, type = 'error') {
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">Edit Mods</a>
           <a href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(v.id)}" class="btn btn-primary" style="font-size:12px;padding:6px 12px;">+ Add Mod</a>
         </div>
-        <button type="button" class="btn btn-ghost qr-toggle" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
+        <button type="button" class="btn btn-ghost qr-toggle" data-vid="${esc(v.id)}" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
         <div class="qr-panel" hidden></div>
         <div class="vp" data-vid="${esc(v.id)}">
           <div class="vp-thumb">${v.primary_photo ? '<img src="' + esc(safeUrl(v.primary_photo)) + '" alt="Main photo of this build">' : 'No photo yet'}</div>
@@ -901,8 +901,28 @@ document.querySelectorAll('#btn-logout, #btn-logout-m').forEach(el => el.addEven
           '<span class="qr-soon">QR sticker: coming soon</span>' +
         '</div>' +
         '<p class="qr-hint">Prints and scans at any size. The code never changes, even when you update your mods.</p>' +
+        '<p class="qr-hint qr-share" hidden><strong>Your share link:</strong> <a class="qr-share-link" style="color:#E85D2C;text-decoration:none;font-weight:600;white-space:nowrap;"></a> <button type="button" class="btn btn-ghost qr-share-copy" style="font-size:11.5px;padding:4px 10px;margin-left:4px;">Copy</button><br>Use this one in a bio, a post or a text. It opens the same build.</p>' +
       '</div>';
     panel.dataset.ready = '1';
+
+    // Readable share link, username/build (founder ruling 2026-12-29, ledger 1735). get_build returns it only
+    // for a public build that has one; otherwise the line stays hidden.
+    (async function () {
+      try {
+        if (!btn.dataset.vid) return;
+        var g = await sb.rpc('get_build', { p_id: btn.dataset.vid });
+        var path = g && g.data && g.data.share_path;
+        if (typeof path !== 'string' || !/^[a-z0-9_-]+\/[a-z0-9-]+$/.test(path)) return;
+        var row = panel.querySelector('.qr-share'), a = row.querySelector('.qr-share-link'), c = row.querySelector('.qr-share-copy');
+        a.textContent = 'buildbio.app/' + path; a.href = 'https://buildbio.app/' + path;
+        c.addEventListener('click', async function () {
+          try { await navigator.clipboard.writeText('https://buildbio.app/' + path); c.textContent = 'Copied'; }
+          catch (e) { c.textContent = 'Press and hold the link'; }
+          setTimeout(function () { c.textContent = 'Copy'; }, 2000);
+        });
+        row.hidden = false;
+      } catch (e) { /* stays hidden */ }
+    })();
 
     // Google Wallet (founder ruling 2026-09-12). wallet-pass answers 503
     // wallet_not_configured until the issuer is set up, and 429 under the
