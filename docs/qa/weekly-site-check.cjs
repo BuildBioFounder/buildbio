@@ -5,7 +5,8 @@
 // moved here, to GitHub's machines, and a cloud routine reads the result and does the judging
 // (cleanup decision 7, ledger 1691). This script measures and reports. It never fixes anything.
 //
-// It does five things, in this order:
+// It first measures a built-in page with four known faults; if the ruler misses one, the run
+// goes red. Then it does five things, in this order:
 //   1. LAYOUT   every .html page found in this checkout, served from the checkout itself, in
 //               headless Chrome at 360, 390 and 412 wide: viewport tag, sideways scroll, base and
 //               input text size, controls under 44 px, the fonts actually used, script errors,
@@ -53,6 +54,14 @@ const TYPES = {
   '.woff': 'font/woff', '.ttf': 'font/ttf', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json'
 };
 
+// A page with four known faults, never part of the site. Each run measures it first: if the
+// ruler does not catch all four, the run goes red instead of reporting a clean site it cannot see.
+const SELFTEST_PATH = '/__site_check_selftest.html';
+const SELFTEST_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>site check self test</title>' +
+  '<style>body{margin:0;font-size:14px}</style></head><body><div style="width:640px;height:12px;background:#ccc"></div><p>base text at 14</p>' +
+  '<input type="text" style="font-size:12px" value="input at 12"><button type="button" style="height:30px;min-height:0;padding:0 8px">30 high</button></body></html>';
+const SELFTEST_EXPECT = ['sideways scroll', 'base text 14', 'input text 12', 'control(s) under 44px'];
+
 const wants = part => ONLY.length === 0 || ONLY.includes(part);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -78,6 +87,7 @@ function startServer(root) {
     let p;
     try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch (_e) { p = '/'; }
     if (p === '/') p = '/home.html';
+    if (p === SELFTEST_PATH) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(SELFTEST_HTML); }
     let file = path.join(root, p);
     if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
     // vercel.json serves /pricing from pricing.html; do the same so page links work here.
@@ -187,6 +197,19 @@ async function preparePage(browser, base, size, log) {
   return page;
 }
 
+// ---------- 0. the ruler, checked against a page with known faults ----------
+
+async function runSelfTest(browser, base) {
+  const log = { refused: {}, errors: [], missing: [] };
+  const page = await preparePage(browser, base, WIDTHS[0], log);
+  try {
+    await page.goto(base + SELFTEST_PATH, { waitUntil: 'networkidle2', timeout: 30000 });
+    const found = problemsOf(await page.evaluate(measureInPage));
+    const missed = SELFTEST_EXPECT.filter(want => !found.some(f => f.includes(want)));
+    return { ok: missed.length === 0, caught: SELFTEST_EXPECT.length - missed.length, of: SELFTEST_EXPECT.length, missed };
+  } finally { await page.close(); }
+}
+
 // ---------- 1. layout ----------
 
 async function runLayout(browser, base, pages) {
@@ -227,6 +250,18 @@ function summarizeLayout(rows, pages) {
     if (r.redirectedTo) p.redirectedTo = r.redirectedTo;
     for (const what of r.problems) (p.widths[what] = p.widths[what] || []).push(r.width);
   }
+  // One row per page for the dated audit table: the worst number seen across the three widths.
+  const table = new Map();
+  for (const r of rows) {
+    if (!table.has(r.page)) table.set(r.page, { page: r.page, result: 'clean', overflow: 0, base_text: null, input_text: null, small_controls: 0 });
+    const t = table.get(r.page);
+    if (r.redirectedTo) { t.result = 'redirects to ' + r.redirectedTo + ' when signed out'; continue; }
+    if (r.problems.length) t.result = 'findings';
+    if (typeof r.overflow === 'number') t.overflow = Math.max(t.overflow, Math.round(r.overflow));
+    if (typeof r.bodyFont === 'number') t.base_text = t.base_text === null ? r.bodyFont : Math.min(t.base_text, r.bodyFont);
+    if (typeof r.minInputFont === 'number') t.input_text = t.input_text === null ? r.minInputFont : Math.min(t.input_text, r.minInputFont);
+    if (typeof r.smallCount === 'number') t.small_controls = Math.max(t.small_controls, r.smallCount);
+  }
   const problems = [], redirects = [];
   for (const p of byPage.values()) {
     if (p.redirectedTo) redirects.push({ page: p.page, to: p.redirectedTo });
@@ -242,10 +277,12 @@ function summarizeLayout(rows, pages) {
     pages_measured: pages.length,
     loads: rows.length,
     pages_with_problems: problems.length,
-    pages_clean: pages.length - problems.length,
+    pages_redirecting_signed_out: redirects.length,
+    pages_clean: pages.length - problems.length - redirects.length,
     problems,
     signed_out_redirects: redirects,
-    fonts: fontShare
+    fonts: fontShare,
+    page_rows: Array.from(table.values())
   };
 }
 
@@ -419,7 +456,8 @@ async function runQr() {
 
 function oneLine(result) {
   const L = result.layout, V = result.live, parts = [];
-  if (L) parts.push(`${L.pages_measured} pages at ${L.widths.join('/')}: ${L.pages_clean} clean, ${L.pages_with_problems} with findings`);
+  if (result.selftest) parts.push('ruler ' + (result.selftest.ok ? `ok (${result.selftest.caught} of ${result.selftest.of} known faults caught)` : 'NOT ok'));
+  if (L) parts.push(`${L.pages_measured} pages at ${L.widths.join('/')}: ${L.pages_clean} clean, ${L.pages_with_problems} with findings, ${L.pages_redirecting_signed_out} redirect when signed out`);
   if (result.builder) parts.push('builder ' + (result.builder.reached_last ? `ok (${result.builder.screens} screens)` : 'DID NOT reach the last screen'));
   if (result.email_rule) parts.push('email rule ' + (result.email_rule.ok ? `ok (${result.email_rule.accepts} accepted, ${result.email_rule.rejects} rejected)` : 'NOT ok'));
   if (V && V.sitemap) parts.push(`sitemap ${V.sitemap.ok}/${V.sitemap.listed}`);
@@ -447,11 +485,15 @@ async function main() {
   };
 
   let rows = [];
-  if (wants('layout') || wants('builder')) {
+  if (wants('selftest') || wants('layout') || wants('builder')) {
     let browser = null, srv = null;
     try {
       srv = await startServer(ROOT);
       browser = await openBrowser();
+      await part('selftest', async () => {
+        result.selftest = await runSelfTest(browser, srv.base);
+        if (!result.selftest.ok) throw new Error('the ruler missed a known fault: ' + result.selftest.missed.join(', '));
+      });
       await part('layout', async () => { rows = await runLayout(browser, srv.base, pages); result.layout = summarizeLayout(rows, pages); });
       await part('builder', async () => { result.builder = await runBuilder(browser, srv.base); });
     } catch (e) {
@@ -474,6 +516,7 @@ async function main() {
   fs.writeFileSync(OUT, JSON.stringify(Object.assign({}, result, { layout_rows: rows }), null, 1));
 
   for (const r of rows) if (r.problems.length) console.log(`finding  ${r.page} @${r.width}: ${r.problems.join(' | ')}`);
+  if (result.layout) for (const t of result.layout.page_rows) console.log(`page  ${t.page.padEnd(34)} ${t.result.padEnd(10)} sideways=${t.overflow}px base=${t.base_text} input=${t.input_text} small=${t.small_controls}`);
   console.log('\nSITE-CHECK-SUMMARY ' + result.summary);
   // One compact line for the routine that judges the result. The long page list stays in the file.
   const compact = Object.assign({}, result);
