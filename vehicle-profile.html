@@ -270,12 +270,8 @@ function safeUrl(u){try{const p=new URL(String(u??''),location.origin);return ['
 const params = new URLSearchParams(window.location.search);
 const vehicleId = params.get('id');
 
-// Affiliate purchasing is not live yet — BuildBio is not accepted into affiliate
-// programs, so there are no real product links to route to. Every Buy Now shows
-// "Coming Soon", and a tap is recorded as unmet demand (drift 44 / to-do 8a):
-// evidence of what members wanted to buy, used later to re-apply to affiliate
-// networks. These are marked event_type='coming_soon_blocked' so they never
-// pollute real click attribution. No affiliate URL is generated client-side.
+// Buy Now is not live: the button reads "Coming Soon" and no link is generated.
+// A tap is recorded with event_type='coming_soon_blocked' (see Privacy 2.2).
 function trackComingSoon(brand, productName, vehicleId) {
   try {
     fetch(SUPABASE_URL + '/rest/v1/affiliate_clicks', {

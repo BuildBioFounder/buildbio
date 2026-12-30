@@ -290,7 +290,7 @@
       }).then(function (r) {
         if (r.error && !/vehicle_cap_reached/.test(r.error.message)) fail('vehicle', 'Your vehicle could not be saved: ' + plainError(r.error) + '.');
         if (r.error) fail('vehicle', /vehicle_cap_reached/.test(r.error.message)
-          ? 'Your account already has its vehicle profile. Additional vehicle profiles are coming soon.'
+          ? 'Your account already has its vehicle profile.'
           : r.error.message);
         P.vehicleId = r.data.id; P.hadPhoto = false; persist();
         funnel('vehicle_published');

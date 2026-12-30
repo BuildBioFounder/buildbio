@@ -9,6 +9,10 @@
     { "source": "/:user([A-Za-z0-9_-]+)/:build([A-Za-z0-9-]+)", "destination": "/api/b?u=:user&s=:build" }
   ],
   "redirects": [
+    { "source": "/ambassadors", "destination": "/pricing.html", "permanent": false },
+    { "source": "/ambassadors.html", "destination": "/pricing.html", "permanent": false },
+    { "source": "/affiliate-disclosure", "destination": "/pricing.html", "permanent": false },
+    { "source": "/affiliate-disclosure.html", "destination": "/pricing.html", "permanent": false },
     { "source": "/go/:code", "destination": "https://bicmwjtkncjkguumbidq.supabase.co/functions/v1/go/:code", "permanent": false }
   ],
   "headers": [
