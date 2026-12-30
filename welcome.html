@@ -254,6 +254,9 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
     window.location.href = 'signup.html';
     return;
   }
+  // Signed in: the menu offers Account, not Log in or Create Your Free Profile (QA run 2026-12-30).
+  document.querySelectorAll('.nav a[href="/login.html"], #mobMenu a[href="/login.html"]').forEach(a => { a.style.display = 'none'; });
+  document.querySelectorAll('.nav a[href="/signup.html"], #mobMenu a[href="/signup.html"]').forEach(a => { a.textContent = 'Account'; a.href = '/account.html'; });
   if (window.bbFunnel) window.bbFunnel.track('account_created');
 
   const user = session.user;
