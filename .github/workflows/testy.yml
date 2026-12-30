@@ -1,0 +1,56 @@
+# TESTY: the standing test agent (founder ruling 2026-12-30, ledger 1763).
+# Walks buildbio.app as a visitor and as a signed-in test member, on GitHub's machines,
+# every six hours, after every change to the live site, and on demand.
+name: TESTY
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'      # every six hours
+    - cron: '41 12 * * 1'       # Monday: also walk a brand-new account end to end
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: 'Also walk a brand-new test account'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  deployments: read
+  checks: read
+  pull-requests: read
+
+concurrency:
+  group: testy
+  cancel-in-progress: false
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        working-directory: qa/testy
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Wait for the new site version
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Walk the site
+        working-directory: qa/testy
+        env:
+          TESTY_TOKEN: ${{ secrets.TESTY_TOKEN }}
+          TESTY_TRIGGER: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TESTY_FRESH: ${{ (github.event.schedule == '41 12 * * 1' || inputs.fresh) && '1' || '0' }}
+        run: node run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testy-results
+          path: qa/testy/testy-results.json
+          retention-days: 14
