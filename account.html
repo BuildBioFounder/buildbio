@@ -619,7 +619,7 @@ function showMsg(text, type = 'error') {
         </div>
         <div class="vehicle-actions">
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View</a>
-          <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">Edit Mods</a>
+          <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View Mods</a>
           <a href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(v.id)}" class="btn btn-primary" style="font-size:12px;padding:6px 12px;">+ Add Mod</a>
         </div>
         <button type="button" class="btn btn-ghost qr-toggle" data-vid="${esc(v.id)}" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
@@ -694,7 +694,8 @@ document.getElementById('form-profile').addEventListener('submit', async e => {
   };
   const ownedBy = pubCheck('f-owned', v => /\S@\S+\./.test(v) || v.replace(/\D/g, '').length >= 7, 'This is public. Use a name, nickname or handle, not an email or phone number.');
   const basedIn = pubCheck('f-based', v => /\d/.test(v), 'This is public. Use a city or region only, with no numbers, ZIP or street address.');
-  if (firstBad) { firstBad.focus(); return; }
+  // The fix-it note sits by the field, which can be far above the button: say so at the button too (QA 2026-12-30).
+  if (firstBad) { firstBad.focus(); showMsg('Not saved yet. One field above needs a fix; it is marked in red.'); return; }
 
   const btn = document.getElementById('btn-save');
   btn.disabled = true; btn.textContent = 'Saving...';

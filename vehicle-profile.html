@@ -448,7 +448,7 @@ function initials(first, last, username) {
               ${r.length > 0 ? stars(avg, r.length) : '<span style="font-size:11px;color:var(--text-muted)">No reviews yet</span>'}
               <div class="mod-actions">
                 ${buyBtn}
-                <button class="mod-btn" onclick="alert('Reviews launching soon. First-Hand Only reviews require part ownership.')">Leave a review</button>
+                <span class="mod-btn" aria-disabled="true" style="cursor:default;opacity:.75;">Reviews · Coming Soon</span>
               </div>
             </div>
             ${isOwner ? ownerControls(m, v.id, r.length) : ''}
@@ -530,7 +530,7 @@ function initials(first, last, username) {
           <div class="qr-text">Scan this code to view this profile<br>on any device.</div>
         </div>
         ${socialHtml}
-        ${isOwner ? '<div class="owner-actions"><a href="/vehicle/mod/new.html?vehicle=' + encodeURIComponent(v.id) + '" class="btn btn-primary" style="padding:10px 20px;font-size:13px;">+ Add Mod</a><a href="/account.html" class="btn btn-ghost" style="padding:10px 20px;font-size:13px;">Edit Vehicle</a></div>' : ''}
+        ${isOwner ? '<div class="owner-actions"><a href="/vehicle/mod/new.html?vehicle=' + encodeURIComponent(v.id) + '" class="btn btn-primary" style="padding:10px 20px;font-size:13px;">+ Add Mod</a><a href="/account.html" class="btn btn-ghost" style="padding:10px 20px;font-size:13px;">Photo &amp; Settings</a></div>' + (v.garage_visibility === 'private' ? '<p style="margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-muted,#B4B2A9);"><strong style="color:#E85D2C;">Private Garage.</strong> Only you see this note. This build is out of search and opens only from its QR code or link. Change it in <a href="/account.html" style="color:#E85D2C;">Account Settings</a>.</p>' : '') : ''}
       </div>
     </section>
     <div class="divider"></div>
