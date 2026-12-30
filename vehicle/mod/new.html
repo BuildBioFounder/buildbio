@@ -204,7 +204,7 @@
     <div class="cat-now edit-only"><span id="cat-now"></span><button type="button" class="btn btn-ghost" id="btn-cat-change">Change</button></div>
     <div class="cat-pick">
     <div class="search-box"><input type="text" id="cat-search" placeholder="Search categories..." autocomplete="off" style="min-height:44px"></div>
-    <div class="option-grid" id="cat-grid"></div>
+    <div class="option-grid" id="cat-grid"><p style="grid-column:1/-1;font-size:13px;color:var(--text-dim);">Loading categories...</p></div>
     </div>
   </div>
 
@@ -293,6 +293,7 @@
 </div>
 
 <script src="/assets/js/supabase.js"></script>
+<script src="/assets/js/bb-makes.js"></script>
 <script>
 const SUPABASE_URL  = 'https://bicmwjtkncjkguumbidq.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
@@ -317,6 +318,8 @@ let selectedBrand = null;
 let selectedPart = null;
 let categories = [];
 let brands = [];
+let currentVehicle = null;      // { year, make, model } of the build this mod is for
+let brandIdsInCategory = null;  // brands with cataloged parts in the chosen category (null = not known)
 
 function showMsg(text, type = 'error') {
   const el = document.getElementById('msg');
@@ -351,6 +354,7 @@ function goStep(n) {
   const { data: v } = await sb.from('vehicles').select('id, year, make, model, owner_id').eq('id', vehicleId).single();
   if (!v || v.owner_id !== currentUser.id) { showMsg('Vehicle not found or not owned by you.'); return; }
   document.getElementById('vehicle-label').textContent = `${v.year} ${v.make} ${v.model}`;
+  currentVehicle = { year: v.year, make: v.make, model: v.model };
 
   const { data: cats } = await sb.from('mod_categories').select('id, name, slug').order('sort_order');
   categories = cats || [];
@@ -511,7 +515,9 @@ function renderCategories(list) {
         return;
       }
       setTimeout(() => goStep(2), 200);
+      brandIdsInCategory = null;
       renderBrands(brands);
+      loadBrandsForCategory(selectedCategory.id);
     });
   });
 }
@@ -521,15 +527,44 @@ document.getElementById('cat-search').addEventListener('input', e => {
   renderCategories(categories.filter(c => c.name.toLowerCase().includes(q)));
 });
 
+// Which brands have cataloged parts in this category. Read in pages (a category can hold a few
+// thousand parts); any failure leaves the plain A to Z list.
+async function loadBrandsForCategory(catId) {
+  try {
+    const ids = new Set();
+    for (let from = 0; from < 6000; from += 1000) {
+      const { data, error } = await sb.from('parts_public').select('brand_id').eq('category_id', catId).range(from, from + 999);
+      if (error || !data) break;
+      data.forEach(r => { if (r.brand_id) ids.add(r.brand_id); });
+      if (data.length < 1000) break;
+    }
+    if (!selectedCategory || selectedCategory.id !== catId) return;
+    brandIdsInCategory = ids.size ? ids : null;
+    const q = document.getElementById('brand-search').value.toLowerCase();
+    renderBrands(brands.filter(b => b.name.toLowerCase().includes(q)));
+  } catch (e) { /* A to Z list stays */ }
+}
+
 function renderBrands(list) {
   const grid = document.getElementById('brand-grid');
-  grid.innerHTML = list.map(b => `<div class="option-card" data-id="${esc(b.id)}" data-name="${esc(b.name)}">${esc(b.name)}</div>`).join('');
+  const card = b => `<div class="option-card" data-id="${esc(b.id)}" data-name="${esc(b.name)}">${esc(b.name)}</div>`;
+  const label = t => `<p style="grid-column:1/-1;margin:6px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);">${esc(t)}</p>`;
+  if (brandIdsInCategory && selectedCategory) {
+    const withParts = list.filter(b => brandIdsInCategory.has(b.id));
+    const rest = list.filter(b => !brandIdsInCategory.has(b.id));
+    grid.innerHTML = (withParts.length ? label('Brands with ' + selectedCategory.name + ' parts') + withParts.map(card).join('') : '') +
+      (rest.length ? label(withParts.length ? 'All other brands' : 'All brands') + rest.map(card).join('') : '');
+  } else {
+    grid.innerHTML = list.map(card).join('');
+  }
   grid.querySelectorAll('.option-card').forEach(card => {
     card.addEventListener('click', () => {
       selectedBrand = { id: card.dataset.id, name: card.dataset.name };
       grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
       document.getElementById('brand-custom').value = '';
+      // Picking a listed brand moves on, the same as picking a category; Next stays for a typed brand.
+      setTimeout(() => document.getElementById('btn-brand-next').click(), 200);
     });
   });
 }
@@ -553,19 +588,40 @@ document.getElementById('btn-brand-next').addEventListener('click', () => {
   goStep(3);
 });
 
+// Parts that name this build's make or model come first; parts that name a different make go last,
+// under a divider. Nothing is hidden: the catalog's fitment data is partial, so this only orders.
+function sortPartsForVehicle(parts) {
+  if (!currentVehicle || !window.BBMakes) return parts.slice(0, 50);
+  const n = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const mine = n(currentVehicle.make), model = n(currentVehicle.model);
+  const alias = Object.keys(BBMakes.ALIASES).filter(k => n(BBMakes.ALIASES[k]) === mine);
+  const others = BBMakes.all().map(m => n(m.name)).filter(m => m && m !== mine && m.length > 2)
+    .concat(Object.keys(BBMakes.ALIASES).filter(k => n(BBMakes.ALIASES[k]) !== mine && k.length > 3));
+  const has = (hay, w) => (' ' + hay + ' ').includes(' ' + w + ' ');
+  const rank = p => {
+    const hay = n(p.name + ' ' + (Array.isArray(p.tags) ? p.tags.join(' ') : ''));
+    if ((model && has(hay, model)) || has(hay, mine) || alias.some(a => has(hay, a))) return 0;
+    return others.some(o => has(hay, o)) ? 2 : 1;
+  };
+  return parts.map(p => { const r = rank(p); return Object.assign({}, p, { _rank: r, _other: r === 2 }); })
+    .sort((a, b) => a._rank - b._rank || a.name.localeCompare(b.name)).slice(0, 50);
+}
+
 async function loadPartsForBrand() {
   const grid = document.getElementById('part-grid');
   if (!selectedBrand?.id || !selectedCategory?.id) { grid.innerHTML = ''; return; }
 
-  const { data: parts } = await sb.from('parts_public').select('id, name, part_number')
-    .eq('brand_id', selectedBrand.id).eq('category_id', selectedCategory.id).order('name').limit(50);
+  const { data: partsRaw } = await sb.from('parts_public').select('id, name, part_number, tags')
+    .eq('brand_id', selectedBrand.id).eq('category_id', selectedCategory.id).order('name').limit(200);
+  const parts = sortPartsForVehicle(partsRaw || []);
 
   if (!parts || parts.length === 0) {
     grid.innerHTML = '<p style="font-size:13px;color:var(--text-dim);grid-column:1/-1;">No cataloged parts for this brand + category. Enter details manually below.</p>';
     return;
   }
 
-  grid.innerHTML = parts.map(p => `<div class="option-card" data-id="${esc(p.id)}" data-name="${esc(p.name)}" data-pn="${esc(p.part_number || '')}">${esc(p.name)}${p.part_number ? '<br><small style="color:var(--text-dim)">' + esc(p.part_number) + '</small>' : ''}</div>`).join('');
+  let dividerDone = false;
+  grid.innerHTML = parts.map(p => (p._other && !dividerDone ? (dividerDone = true, '<p style="grid-column:1/-1;margin:6px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);">Listed for other vehicles</p>') : '') + `<div class="option-card" data-id="${esc(p.id)}" data-name="${esc(p.name)}" data-pn="${esc(p.part_number || '')}">${esc(p.name)}${p.part_number ? '<br><small style="color:var(--text-dim)">' + esc(p.part_number) + '</small>' : ''}</div>`).join('');
   grid.querySelectorAll('.option-card').forEach(card => {
     card.addEventListener('click', () => {
       selectedPart = { id: card.dataset.id, name: card.dataset.name, pn: card.dataset.pn };
