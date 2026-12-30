@@ -188,25 +188,25 @@ async function signedIn(browser, label, { fresh }) {
     await page.click('#btn-save'); await sleep(2500);
     const msg = (await page.locator('#msg').textContent().catch(() => '')) || '';
     assert(/updated/i.test(msg), 'no "Profile updated" message; saw "' + msg.trim().slice(0, 80) + '"');
-    const row = await db(async id => (await sb.from('profiles').select('bio,owned_by,based_in').eq('id', id).single()).data, uid);
+    const row = await db(async id => (await sb.rpc('get_my_profile').maybeSingle()).data, uid);
     assert(row && row.bio === stamp && row.owned_by === 'Testy Garage' && row.based_in === 'Ventura County, CA', 'database holds ' + JSON.stringify(row));
   });
 
   await check(K('profile-bad-location'), 'A street-style location is refused with a message at the button', 'medium', async () => {
     await page.fill('#f-based', '123 Main St'); await page.click('#btn-save'); await sleep(1200);
     const msg = (await page.locator('#msg').textContent().catch(() => '')) || '';
-    const row = await db(async id => (await sb.from('profiles').select('based_in').eq('id', id).single()).data, uid);
+    const row = await db(async id => (await sb.rpc('get_my_profile').maybeSingle()).data, uid);
     await page.fill('#f-based', 'Ventura County, CA');
-    assert(row.based_in === 'Ventura County, CA', 'the bad value was saved: ' + row.based_in);
+    assert(row && row.based_in === 'Ventura County, CA', 'the bad value was saved: ' + JSON.stringify(row && row.based_in));
     assert(msg.trim().length > 5, 'nothing was said near the Save button');
   });
 
   await check(K('profile-rude-bio'), 'Offensive wording in a public field is blocked in plain words', 'high', async () => {
     await page.fill('#f-bio', 'this is some fucking shit'); await page.click('#btn-save'); await sleep(2200);
     const msg = (await page.locator('#msg').textContent().catch(() => '')) || '';
-    const row = await db(async id => (await sb.from('profiles').select('bio').eq('id', id).single()).data, uid);
+    const row = await db(async id => (await sb.rpc('get_my_profile').maybeSingle()).data, uid);
     await page.fill('#f-bio', 'TESTY account. Automated checks only.'); await page.click('#btn-save'); await sleep(2000);
-    assert(!/fucking/.test(row.bio || ''), 'the offensive bio was saved');
+    assert(row && !/fucking/.test(row.bio || ''), 'the offensive bio was saved');
     assert(/offensive/i.test(msg), 'message was "' + msg.trim().slice(0, 80) + '"');
   });
 
@@ -229,7 +229,7 @@ async function signedIn(browser, label, { fresh }) {
     if (now !== want) { await sw.click(); await sleep(2500); }
     return db(async id => (await sb.from('vehicles').select('garage_visibility').eq('id', id).single()).data.garage_visibility, vehicle.id);
   };
-  const sharePath = async () => db(async pid => { const r = await sb.rpc('get_build', { p_public_id: pid }); return r.data && r.data.share_path || null; }, vehicle.vehicle_public_id).catch(() => null);
+  const sharePath = async () => db(async vid => { const r = await sb.rpc('get_build', { p_id: vid }); return r.data && r.data.share_path || null; }, vehicle.id).catch(() => null);
 
   await check(K('garage-public'), 'Public Garage: the build has a readable link that opens it', 'high', async () => {
     assert(await setGarage('public') === 'public', 'the switch did not save Public');
@@ -270,7 +270,7 @@ async function signedIn(browser, label, { fresh }) {
     await page.waitForSelector('#brand-grid .option-card', { timeout: 15000 }); await sleep(800);
     const names = await page.evaluate(() => [...document.querySelectorAll('#brand-grid .option-card')].map(c => c.dataset.name));
     assert(names.length > 5, 'only ' + names.length + ' brands');
-    const dupes = names.filter((n, i) => names.findIndex(m => m.toLowerCase().split(' ')[0] === n.toLowerCase().split(' ')[0]) !== i);
+    const dupes = names.filter((n, i) => names.findIndex(m => m.toLowerCase().replace(/[^a-z0-9]/g, '') === n.toLowerCase().replace(/[^a-z0-9]/g, '')) !== i);
     assert(!dupes.length, 'look-alike brands listed twice: ' + dupes.slice(0, 4).join(', '));
     await page.locator('#brand-grid .option-card', { hasText: 'Bilstein' }).first().click();
     await page.waitForSelector('#part-grid .option-card', { timeout: 15000 });
