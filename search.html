@@ -1043,5 +1043,6 @@ document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('
   // XSS hardening (ChatGPT-audit G-03): DB-sourced URLs must be http(s) — blocks javascript: etc.
   function safeUrl(u){try{const p=new URL(String(u??''),location.origin);return ['http:','https:'].includes(p.protocol)?p.href:'#'}catch{return '#'}}
 </script>
+<script src="/assets/js/bb-nav.js" defer></script>
 </body>
 </html>
