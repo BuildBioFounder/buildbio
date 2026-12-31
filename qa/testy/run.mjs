@@ -347,9 +347,60 @@ async function systemsHalf() {
     const prs = await gh('/repos/' + REPO + '/pulls?state=open&per_page=100'); const old = prs.filter(p => Date.now() - new Date(p.created_at) > 21 * 864e5).map(p => '#' + p.number + ' ' + p.title.slice(0, 50));
     assert(!old.length, prs.length + ' open, ' + old.length + ' older than 21 days: ' + old.slice(0, 6).join('; '));
   });
+  await anonymousReads();
   if (TOKEN) { try { const j = await door({ action: 'audit' }); for (const r of j.results) { results.push(r); console.log('  ' + (r.status === 'fail' ? 'FAIL' : r.status) + '  ' + r.title + (r.status === 'fail' ? '\n        ' + r.detail : '')); } }
     catch (e) { results.push({ key: 'sys:backend-audit', title: 'Backend audit could not run', severity: 'high', status: 'fail', detail: String(e.message).slice(0, 300) }); } }
   else skip('sys:backend-audit', 'Backend audit', 'no TESTY token in this run');
+}
+
+// What a signed-out stranger can read straight from the database (TESTY designer, 2026-12-30).
+// The site's public key is in every page, so anyone can ask the database directly, skipping the site.
+// These checks take the key from the live login page and ask the questions a curious stranger would.
+// Read-only: no check here writes anything.
+const ANON_PRIVATE = ['agent_status', 'decision_ledger', 'idea_vault', 'ledger_scan_progress', 'catalog_qa_runs', 'catalog_seed_data',
+  'catalog_seed_pending', 'scrape_sources', 'scrape_targets', 'seeder_checkpoint', 'bb_bucks_tranches', 'bb_bucks_transactions',
+  'bb_bucks_balance', 'referrals', 'event_attendance', 'reviewer_tier_credits', 'reviewer_tier_active', 'qr_scans', 'affiliate_clicks',
+  'stolen_vehicle_reports', 'bolo_notification_queue', 'bolo_recertifications', 'bolo_sightings', 'bolo_status_audit_log',
+  'user_bolo_location_preferences', 'user_notification_preferences', 'user_fitment_reports', 'vehicle_status_history',
+  'transcripts_summary', 'conversation_transcripts', 'profiles', 'waitlist', 'build_links', 'testy_runs', 'testy_findings'];
+// The member details a visitor may see on a build page (vehicle-profile.html reads exactly these).
+const ANON_PROFILE_COLS = ['id', 'username', 'owned_by', 'based_in', 'membership_tier', 'founder_member',
+  'social_instagram', 'social_x', 'social_youtube', 'social_tiktok', 'social_facebook'];
+async function anonymousReads() {
+  const API = new URL(DOOR).origin + '/rest/v1/';
+  let key = '';
+  await check('anon:key', 'The public key can be found the way a stranger would find it', 'low', async () => {
+    const html = await (await fetch(SITE + '/login')).text();
+    key = (html.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/) || [])[0] || '';
+    assert(key, 'no public key on /login; the checks below could not run');
+  });
+  if (!key) { skip('anon:reads', 'What a stranger can read from the database', 'no public key found'); return; }
+  const ask = async q => { const r = await fetch(API + q, { headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' } });
+    const body = await r.json().catch(() => null); return { status: r.status, rows: r.ok && Array.isArray(body) ? body : [] }; };
+
+  await check('anon:private-tables', 'A stranger with the public key reads nothing from the private tables', 'high', async () => {
+    const open = [];
+    for (const t of ANON_PRIVATE) { const a = await ask(t + '?select=*&limit=1'); if (a.rows.length) open.push(t + ' (' + Object.keys(a.rows[0]).slice(0, 4).join(', ') + ')'); }
+    assert(!open.length, 'readable without signing in: ' + open.join('; '));
+  });
+  await check('anon:private-builds', 'A Private Garage build cannot be listed by a stranger', 'high', async () => {
+    const a = await ask('vehicles?select=vehicle_public_id&garage_visibility=eq.private&limit=5');
+    assert(!a.rows.length, a.rows.length + ' private build(s) listed, e.g. ' + (a.rows[0] && a.rows[0].vehicle_public_id));
+    const b = await ask('vehicles?select=vehicle_public_id&or=(primary_photo.is.null,primary_photo.eq.)&limit=5');
+    assert(!b.rows.length, b.rows.length + ' unfinished build(s) with no photo listed');
+  });
+  await check('anon:removed-mods', 'A mod the owner removed cannot be read by a stranger', 'medium', async () => {
+    const a = await ask('modifications?select=id&status=eq.removed&limit=1'); assert(!a.rows.length, 'removed mods are readable');
+  });
+  await check('anon:profile-columns', 'A stranger sees only the member details a build page shows', 'high', async () => {
+    const a = await ask('public_profiles?select=*&limit=1'); if (!a.rows.length) return;
+    const extra = Object.keys(a.rows[0]).filter(c => !ANON_PROFILE_COLS.includes(c));
+    assert(!extra.length, 'extra member details readable: ' + extra.join(', '));
+  });
+  await check('anon:part-prices', 'Part prices cannot be read from the database by a stranger (ledger 1654)', 'medium', async () => {
+    const a = await ask('parts_public?select=name,msrp&msrp=not.is.null&limit=1');
+    assert(!a.rows.length, 'parts_public hands out prices, e.g. "' + String(a.rows[0] && a.rows[0].name).slice(0, 40) + '" at ' + (a.rows[0] && a.rows[0].msrp));
+  });
 }
 
 const browser = await chromium.launch();
