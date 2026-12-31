@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZRDDXMNK05"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZRDDXMNK05');
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildBio — Pre-built Profiles</title>
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="apple-touch-icon" href="/favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #E85D2C;
+      --orange-dim: #B84820;
+      --olive: #5C6B3A;
+      --olive-light: #7A8C50;
+      --black: #0D0D0D;
+      --dark: #0D0D0D;
+      --dark-2: #161616;
+      --dark-3: #1E1E1E;
+      --dark-4: #2A2A2A;
+      --border: rgba(255,255,255,0.08);
+      --text: #fff;
+      --text-dim: #B4B2A9;
+      --muted: #B4B2A9;
+      --dim: #6B6B6B;
+      --max: 1160px;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* ─── SHARED NAV (docs/shared-components-20260922.md §2) ─── */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:200;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav .logo{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.3px;line-height:1;text-decoration:none;display:flex;align-items:baseline;gap:0;margin:0}
+    .logo-mark{height:30px;width:auto;margin-right:10px;align-self:center;flex-shrink:0}
+    .nav .logo .BL{font-size:28px;color:var(--orange)}.nav .logo .rb{color:var(--orange)}.nav .logo .BL2{font-size:28px;color:var(--olive-light)}.nav .logo .rb2{color:var(--olive-light)}
+    .nav-r{display:flex;align-items:center;gap:24px}
+    .nl{color:var(--muted);font-size:13px;text-decoration:none;transition:color .15s}.nl:hover{color:var(--text)}
+    .ncta{background:var(--orange);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;text-decoration:none;transition:opacity .15s,transform .1s;display:inline-flex;align-items:center}.ncta:hover{opacity:.88;transform:translateY(-1px)}
+    /* HAMBURGER MENU */
+    .ham{display:none;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;padding:11px;margin-right:-11px;z-index:301;background:none;border:none}
+    .ham span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:transform .3s,opacity .3s}
+    .ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .ham.open span:nth-child(2){opacity:0}
+    .ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .mob-menu{position:fixed;inset:0;z-index:300;background:linear-gradient(to bottom,#E85D2C,#5C6B3A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .3s}
+    .mob-menu.open{opacity:1;pointer-events:auto}
+    .mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;color:#fff;text-decoration:none;padding:16px 0;letter-spacing:.04em;transition:opacity .15s}
+    .mob-menu a:hover{opacity:.8}
+    .mob-menu .mob-cta{margin-top:20px;background:rgba(0,0,0,.25);padding:16px 40px;border-radius:12px;font-size:22px}
+    @media(max-width:640px){
+      .nav{padding:0 16px}
+      .nav-r .nl{display:none}
+      .nav-r .ncta{display:none}
+      .ham{display:flex}
+    }
+
+    /* ─── MICRO-FOOTER (docs/shared-components-20260922.md §3) ─── */
+    .mfoot{max-width:var(--max,1160px);margin:32px auto 0;padding:18px 28px;border-top:1px solid var(--border);display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim,#6B6B6B)}
+    .mfoot a{color:var(--muted,#B4B2A9);text-decoration:none;padding:12px 0;display:inline-flex;align-items:center}
+    .mfoot a:hover{color:var(--text,#fff)}
+    @media(max-width:640px){.mfoot{padding:16px}}
+
+    /* ─── LINE-SETTING (Typography Law §2, ledger 1560) ─── */
+    h1,h2,h3,.h1,.eyebrow,.page-title,.form-heading,.hero-tagline{text-wrap:balance}
+    p,li,.hint,.blurb,.sub,.lead,.form-subheading,.hero-sub,.legal{text-wrap:pretty}
+
+    /* ─── TYPE WEIGHTS (Typography Law v2) ─── */
+    strong{font-weight:500}
+    h3{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+
+    .page {
+      min-height: 100vh;
+      padding-top: 58px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 768px) {
+      .page { grid-template-columns: 1fr; }
+      .hero { display: none; }
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--dark-2);
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(160deg, rgba(232,93,44,0.15) 0%, transparent 50%),
+        linear-gradient(to bottom, rgba(13,13,13,0) 60%, rgba(13,13,13,0.95) 100%);
+      z-index: 1;
+    }
+
+    .hero-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      display: block;
+    }
+
+    .hero-content {
+      position: absolute; inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 48px;
+    }
+
+    .hero-tagline {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .hero-tagline span { color: var(--orange); }
+
+    .hero-sub {
+      font-size: 15px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      max-width: 360px;
+    }
+
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 40px;
+      background: var(--dark);
+      position: relative;
+    }
+
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 1px; height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    }
+
+    /* SUBTLE BG (founder ruling 2026-10-16): blueprint texture at 12% behind the form */
+    .form-panel::after{content:'';position:absolute;inset:0;background:url('images/bg/web/turbo-b-mark.jpg') center/cover no-repeat;opacity:.26;z-index:0;pointer-events:none}
+    .form-inner{position:relative;z-index:1}
+
+    .form-inner {
+      width: 100%;
+      max-width: 400px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+      text-decoration: none;
+    }
+
+    .bbmark {
+      width: 44px; height: 44px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .logo-wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .form-heading {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .form-subheading {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 32px;
+    }
+
+    .form-subheading a {
+      color: var(--orange);
+      text-decoration: none;
+    }
+
+    .form-subheading a {
+      padding: 12px 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .form-subheading a:hover { text-decoration: underline; }
+
+    .sso-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .sso-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--dark-3);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .sso-btn:hover {
+      background: var(--dark-4);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .sso-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider-text {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--dark-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      transition: all 0.2s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .field input::placeholder { color: #555; }
+
+    .field input:focus {
+      border-color: var(--orange);
+      background: var(--dark-4);
+      box-shadow: 0 0 0 3px rgba(232,93,44,0.1);
+    }
+
+    .field input.error { border-color: #e05555; }
+
+    .field-pw { position: relative; }
+    .field-pw input { padding-right: 52px; }
+    .pw-toggle {
+      position: absolute;
+      right: 4px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 0;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pw-toggle:hover { color: var(--text); }
+
+    .forgot-row {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+
+    .forgot-row a {
+      font-size: 13px;
+      color: var(--text-dim);
+      text-decoration: none;
+    }
+
+    .forgot-row a:hover {
+      color: var(--orange);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--orange);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--orange-dim);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(232,93,44,0.3);
+    }
+
+    .submit-btn:active:not(:disabled) { transform: translateY(0); }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      position: absolute;
+      right: 16px; top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .submit-btn.loading .btn-spinner { display: block; }
+
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .msg.error {
+      background: rgba(224,85,85,0.12);
+      border: 1px solid rgba(224,85,85,0.3);
+      color: #f07070;
+    }
+
+    .msg.success {
+      background: rgba(92,107,58,0.2);
+      border: 1px solid rgba(92,107,58,0.4);
+      color: #a8c070;
+    }
+
+    .msg.show { display: block; }
+
+    .legal {
+      font-size: 11px;
+      color: #555;
+      text-align: center;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    .legal a {
+      color: #666;
+      text-decoration: none;
+      padding: 12px 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .legal a:hover { color: var(--text-dim); text-decoration: underline; }
+
+    @media(max-width:480px){
+      .form-panel{padding:32px 20px}
+      .forgot-row a{padding:12px 0;display:inline-flex;align-items:center;min-height:44px}
+    }
+
+    /* ── Mobile-first base (founder standard 2026-08-16) ──────────────────
+       Appended last so it wins the cascade. */
+    body { font-size: 16px; }
+    input, select, textarea { font-size: 16px !important; }
+    img { max-width: 100%; height: auto; }
+    .btn, .mod-btn, button, select { min-height: 44px; }
+    .nav .logo { padding: 8px 0; }                 /* 28px wordmark -> 44px tap height */
+    .footer .fl2 { padding: 7px 0; display: inline-flex; align-items: baseline; }
+    a.nl, a.flink, .mfoot a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* ─── INVITE PAGE (founder tool, 2026-11-03) ─── */
+    .page{display:block;padding:58px 16px 0}
+    .inv{max-width:640px;margin:0 auto;padding:28px 0 8px;position:relative;z-index:1}
+    .inv h1{font-family:var(--font-display);font-weight:700;font-size:30px;text-transform:uppercase;margin:0 0 6px}
+    .inv .lead{font-size:15px;color:var(--text-dim);line-height:1.6;margin:0 0 18px}
+    .inv-status{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+    .pill{font-size:12px;letter-spacing:.04em;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--dark-2);color:var(--text-dim)}
+    .pill.ok{border-color:rgba(122,140,80,.5);color:#a8c070}
+    .pill.warn{border-color:rgba(232,93,44,.5);color:var(--orange)}
+    .inv-box{background:var(--dark-2);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 24px}
+    .inv-box h2{font-family:var(--font-display);font-weight:700;font-size:20px;text-transform:uppercase;margin:0 0 14px}
+    .field select{width:100%;padding:12px 14px;background:var(--dark-3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:16px;-webkit-appearance:none;appearance:none}
+    .hint{font-size:13px;color:var(--dim);line-height:1.6;margin:10px 0 0}
+    .claim-row{border-top:1px solid var(--border);padding:14px 0;display:flex;flex-direction:column;gap:6px}
+    .claim-row:first-of-type{border-top:none;padding-top:0}
+    .cr-veh{font-family:var(--font-display);font-weight:700;font-size:18px;text-transform:uppercase}
+    .cr-meta{font-size:14px;color:var(--text-dim);line-height:1.5;word-break:break-word}
+    .cr-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .cr-actions button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--dark-3);color:var(--text);font-family:var(--font-body);font-size:14px;cursor:pointer}
+    .cr-actions button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+    .st{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--dark-4);color:var(--text-dim)}
+    .st.sent,.st.pending{color:var(--orange)}
+    .st.claimed{color:#a8c070}
+    .st.todo{color:var(--orange)}
+    .st.wait{color:var(--text-dim)}
+    .st.ok{color:#a8c070}
+    .st.off{color:var(--dim)}
+    .cr-more{margin-top:2px}
+    .cr-more summary{font-size:14px;color:var(--text-dim);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+    .inv-text{width:100%;padding:12px 14px;background:var(--dark-3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);line-height:1.5;resize:vertical;margin:0 0 12px}
+    .inv-frame{width:100%;height:520px;border:1px solid var(--border);border-radius:10px;background:#fff;margin:8px 0 14px}
+    .inv-h3{font-size:16px;text-transform:uppercase;margin:6px 0 6px}
+    .inv-pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font-body);font-size:14px;line-height:1.55;color:var(--text-dim);background:var(--dark-3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+    .submit-btn:disabled{opacity:.5;cursor:not-allowed}
+    [hidden]{display:none !important}
+    @media(min-width:769px){.page{padding:58px 28px 0}}
+  </style>
+</head>
+<body>
+
+<!-- NAV (docs/shared-components-20260922.md §2) -->
+<nav class="nav">
+  <a href="/" class="logo"><img src="/images/brand/double-b-mark-128.png" alt="" class="logo-mark" height="30" decoding="async"><span class="BL">B</span><span class="rb">UILD</span><span class="BL2">B</span><span class="rb2">IO</span></a>
+  <div class="nav-r">
+    <a href="/how-it-works.html" class="nl">How it works</a>
+    <a href="/home.html#features" class="nl">Features</a>
+    <a href="/pricing.html" class="nl">Pricing</a>
+    <a href="/shop.html#merch" class="nl">Merch</a>
+    <a href="/search.html" class="nl">Search</a>
+    <a href="/login.html" class="nl">Log in</a>
+    <a href="/signup.html" class="ncta">Create Your Free Profile</a>
+    <button type="button" class="ham" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mob-menu" id="mobMenu">
+  <a href="/how-it-works.html">How It Works</a>
+  <a href="/home.html#features">Features</a>
+  <a href="/pricing.html">Pricing</a>
+  <a href="/shop.html#merch">Merch</a>
+  <a href="/search.html">Search</a>
+  <a href="/login.html">Log In</a>
+  <a href="/signup.html" class="mob-cta">Create Your Free Profile</a>
+</div>
+
+<div class="page">
+  <!-- Founder-only. The claim-invite function checks who is signed in; anyone else sees an empty page. -->
+  <main class="inv" id="inv" hidden>
+    <h1>Pre-built profiles</h1>
+    <p class="lead">Each profile, where its invite stands, and the next step. Emails go out from founder@buildbio.app.</p>
+
+    <div class="inv-status" id="inv-status"></div>
+    <div class="msg" id="msg"></div>
+
+    <section class="inv-box">
+      <h2>This week</h2>
+      <p class="cr-meta" id="wave-line">Loading...</p>
+      <button type="button" class="submit-btn" id="btn-wave" disabled>
+        Send this week's emails
+        <span class="btn-spinner"></span>
+      </button>
+      <p class="hint">Sends the invite email to every profile below marked Ready with an email, oldest first, up to the week's limit. Nothing goes out until this is pressed.</p>
+    </section>
+
+    <section class="inv-box" id="box-paste" hidden>
+      <h2>Message to send</h2>
+      <p class="cr-meta" id="paste-who"></p>
+      <textarea id="paste-text" class="inv-text" readonly rows="9" aria-label="Message to send"></textarea>
+      <div class="cr-actions">
+        <button type="button" class="primary" id="btn-copy">Copy message</button>
+        <button type="button" id="btn-paste-sent">I sent it</button>
+        <button type="button" id="btn-paste-close">Close</button>
+      </div>
+      <p class="hint">The link inside is shown only this once. Send it from BuildBio's own account, then press I sent it.</p>
+    </section>
+
+    <section class="inv-box" id="box-preview" hidden>
+      <h2>Preview</h2>
+      <p class="cr-meta" id="pv-who"></p>
+      <p class="cr-meta" id="pv-from"></p>
+      <p class="cr-meta" id="pv-subject"></p>
+      <iframe id="pv-frame" class="inv-frame" sandbox="" title="Invite email preview"></iframe>
+      <h3 class="inv-h3">Message version</h3>
+      <pre class="inv-pre" id="pv-dm"></pre>
+      <h3 class="inv-h3">Last email</h3>
+      <p class="cr-meta" id="pv-last-subject"></p>
+      <pre class="inv-pre" id="pv-last"></pre>
+      <div class="cr-actions"><button type="button" id="btn-pv-close">Close preview</button></div>
+      <p class="hint">A preview only. Its link does not work and nothing is sent.</p>
+    </section>
+
+    <section class="inv-box">
+      <h2>Profiles</h2>
+      <div class="field">
+        <label for="inv-filter">Show</label>
+        <select id="inv-filter">
+          <option value="todo">Needs a step</option>
+          <option value="wait">Waiting on the owner</option>
+          <option value="ok">Taken over</option>
+          <option value="off">Archived or closed</option>
+          <option value="all">Everything</option>
+        </select>
+      </div>
+      <div id="inv-list"></div>
+    </section>
+
+    <section class="inv-box">
+      <h2>Invite one profile</h2>
+      <form id="form-invite" novalidate>
+        <div class="field">
+          <label for="inv-vehicle">Profile</label>
+          <select id="inv-vehicle"></select>
+        </div>
+        <div class="field">
+          <label for="inv-email">Owner's email (leave empty to get a message to send instead)</label>
+          <input type="email" id="inv-email" placeholder="owner@example.com" autocomplete="off" inputmode="email">
+        </div>
+        <div class="field">
+          <label for="inv-name">Owner's name (optional)</label>
+          <input type="text" id="inv-name" placeholder="First and last name" autocomplete="off" maxlength="80">
+        </div>
+        <button type="submit" class="submit-btn" id="btn-send">
+          Invite this profile
+          <span class="btn-spinner"></span>
+        </button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- MICRO-FOOTER (docs/shared-components-20260922.md §3) -->
+<footer class="mfoot">
+  <span>© 2026 BuildBio</span>
+  <a href="/terms.html">Terms</a>
+  <a href="/privacy.html">Privacy</a>
+</footer>
+
+<script>
+function toggleMenu(){var h=document.querySelector('.ham'),m=document.getElementById('mobMenu');h.classList.toggle('open');m.classList.toggle('open');h.setAttribute('aria-expanded',m.classList.contains('open')?'true':'false');document.body.style.overflow=m.classList.contains('open')?'hidden':''}
+document.querySelectorAll('#mobMenu a').forEach(function(a){a.addEventListener('click',function(){var h=document.querySelector('.ham');h.classList.remove('open');h.setAttribute('aria-expanded','false');document.getElementById('mobMenu').classList.remove('open');document.body.style.overflow=''})});
+</script>
+
+<script src="/assets/js/supabase.js"></script>
+<script>
+/* invite.html (v2, 2026-12-31): founder page for pre-built profile invites. It talks only to the
+   claim-invite function, which decides who may use it and what each profile's next step is; this
+   page shows that and sends the founder's presses back. It reads no table itself. */
+const SUPABASE_URL  = 'https://bicmwjtkncjkguumbidq.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_vt_RE80rfii-6Pb6wtPLhA_t_hyYiTE';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const $ = id => document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showMsg(text, type = 'error') { const el = $('msg'); el.textContent = text; el.className = 'msg ' + type + ' show'; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+function clearMsg() { $('msg').className = 'msg'; }
+const day = s => s ? new Date(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const num = n => (n === null || n === undefined) ? '' : Number(n).toLocaleString();
+
+// What the function's "next" value means on this page: the label, which filter group it sits
+// in, and the buttons offered. act = the button's job; the handlers are further down.
+const NEXT = {
+  ready_email:    { label: 'Ready, email on file',        group: 'todo', acts: [['preview', 'Preview'], ['send_email', 'Send invite', 1]] },
+  ready_dm:       { label: 'Ready, no email on file',     group: 'todo', acts: [['preview', 'Preview'], ['new_dm', 'Get message to send', 1]] },
+  needs_contact:  { label: 'No email or handle on file',  group: 'todo', acts: [['preview', 'Preview']] },
+  dm_to_send:     { label: 'Message not sent yet',        group: 'todo', acts: [['dm_link', 'Get the message again', 1], ['revoke', 'Withdraw']] },
+  email_not_sent: { label: 'Email did not go',            group: 'todo', acts: [['renew', 'Send again', 1], ['revoke', 'Withdraw']] },
+  dm_due:         { label: 'Follow-up message due',       group: 'todo', acts: [['dm_link', 'Get follow-up message', 1], ['revoke', 'Withdraw']] },
+  last_dm_due:    { label: 'Last message due',            group: 'todo', acts: [['dm_last', 'Get last message', 1], ['revoke', 'Withdraw']] },
+  last_email_due: { label: 'Last email due',              group: 'wait', acts: [['revoke', 'Withdraw']] },
+  waiting:        { label: 'Waiting on the owner',        group: 'wait', acts: [['revoke', 'Withdraw']] },
+  expired:        { label: 'Link expired',                group: 'todo', acts: [['renew', 'Renew for 30 days', 1]] },
+  revoked:        { label: 'Invite withdrawn',            group: 'off',  acts: [['reinvite', 'Invite again']] },
+  claimed:        { label: 'Taken over',                  group: 'ok',   acts: [] },
+  archived:       { label: 'Archived',                    group: 'off',  acts: [['unarchive', 'Bring back']] },
+  do_not_contact: { label: 'Do not contact',              group: 'off',  acts: [] },
+};
+
+let session = null;
+let state = { profiles: [], week: { cap: 0, used: 0, remaining: 0 }, seed_configured: false, mail_configured: false, followups_enabled: true };
+let paste = null;   // { claim_id, which } for the message now on screen
+
+async function call(body) {
+  try {
+    const r = await fetch(SUPABASE_URL + '/functions/v1/claim-invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify(body)
+    });
+    const res = await r.json().catch(() => ({}));
+    return { status: r.status, res };
+  } catch (e) {
+    return { status: 0, res: { ok: false, message: 'Could not reach BuildBio. Check the connection and try again.' } };
+  }
+}
+const why = res => res.message || res.error || 'That did not work. Nothing was sent.';
+const byId = id => state.profiles.find(p => p.vehicle_id === id);
+
+function statusLine(p) {
+  const i = p.invite;
+  if (p.claimed_at) return 'Taken over ' + day(p.claimed_at) + (i && i.email_mismatch ? ' (with a different email)' : '');
+  if (p.archived_at) return 'Archived ' + day(p.archived_at) + (p.archive_reason ? ' · ' + p.archive_reason : '');
+  if (p.do_not_contact_at) return 'Asked not to be contacted ' + day(p.do_not_contact_at);
+  if (!i) return 'Not invited yet';
+  const how = i.channel === 'dm' ? 'by message' : 'to ' + (i.invited_email || 'email');
+  if (i.status === 'sent') {
+    const bits = ['Sent ' + how + ' ' + day(i.sent_at), 'link good until ' + day(i.expires_at)];
+    if (i.channel === 'email' && i.dm_marked_at) bits.push('follow-up message ' + day(i.dm_marked_at));
+    if (i.last_touch_at) bits.push('last note ' + day(i.last_touch_at));
+    return bits.join(' · ');
+  }
+  if (i.status === 'pending') return 'Invite made ' + how + ', not sent yet';
+  if (i.status === 'expired') return 'Sent ' + how + ' ' + day(i.sent_at) + ' · expired ' + day(i.expires_at);
+  return 'Invite ' + i.status;
+}
+
+function rowHtml(p) {
+  const n = NEXT[p.next] || { label: p.next, group: 'todo', acts: [] };
+  let label = n.label;
+  if (p.next === 'last_email_due') label = state.followups_enabled ? 'Last email goes out on its own' : 'Last email due (follow-ups are switched off)';
+  const who = [p.creator_name, p.social_handle ? '@' + String(p.social_handle).replace(/^@/, '') + (p.social_platform ? ' on ' + p.social_platform : '') : '', p.followers_total ? num(p.followers_total) + ' followers' : '']
+    .filter(Boolean).join(' · ');
+  const open = !p.claimed_at && !p.archived_at;
+  const acts = n.acts.map(a => '<button type="button"' + (a[2] ? ' class="primary"' : '') + ' data-act="' + a[0] + '" data-v="' + esc(p.vehicle_id) + '">' + esc(a[1]) + '</button>');
+  const more = [];
+  if (open) more.push('<button type="button" data-act="archive" data-v="' + esc(p.vehicle_id) + '">Archive</button>');
+  if (open && !p.do_not_contact_at) more.push('<button type="button" data-act="do_not_contact" data-v="' + esc(p.vehicle_id) + '">Do not contact</button>');
+  return '<div class="claim-row">' +
+    '<div class="cr-veh">' + esc(p.vehicle || 'Vehicle') + '</div>' +
+    (who ? '<div class="cr-meta">' + esc(who) + '</div>' : '') +
+    '<div class="cr-meta"><span class="st ' + esc(n.group) + '">' + esc(label) + '</span> ' + esc(statusLine(p)) + '</div>' +
+    (acts.length ? '<div class="cr-actions">' + acts.join('') + '</div>' : '') +
+    (more.length ? '<details class="cr-more"><summary>More</summary><div class="cr-actions">' + more.join('') + '</div></details>' : '') +
+    '</div>';
+}
+
+function render() {
+  const w = state.week;
+  $('inv-status').innerHTML = [
+    state.seed_configured ? '<span class="pill ok">Seed account linked</span>' : '<span class="pill warn">Seed account not set up</span>',
+    state.mail_configured ? '<span class="pill ok">Email sending on</span>' : '<span class="pill warn">Email sending off</span>',
+    '<span class="pill">' + num(w.used) + ' of ' + num(w.cap) + ' invites used this week</span>',
+    state.followups_enabled ? '<span class="pill ok">Follow-ups on</span>' : '<span class="pill warn">Follow-ups off</span>'
+  ].join('');
+
+  const readyEmail = state.profiles.filter(p => p.next === 'ready_email').length;
+  const willSend = Math.min(readyEmail, w.remaining);
+  $('wave-line').textContent = readyEmail
+    ? readyEmail + (readyEmail === 1 ? ' profile is' : ' profiles are') + ' ready with an email. ' + num(w.remaining) + ' invites are left this week, so ' + willSend + ' would go now.'
+    : 'No profile is waiting with an email. ' + num(w.remaining) + ' invites are left this week.';
+  $('btn-wave').disabled = !(willSend > 0 && state.seed_configured && state.mail_configured);
+  $('btn-wave').dataset.n = String(willSend);
+
+  const f = $('inv-filter').value;
+  const shown = state.profiles.filter(p => f === 'all' || (NEXT[p.next] || { group: 'todo' }).group === f);
+  $('inv-list').innerHTML = shown.length ? shown.map(rowHtml).join('')
+    : '<p class="hint" style="margin:0">' + (state.profiles.length ? 'Nothing in this group.' : 'No pre-built profiles yet.') + '</p>';
+
+  const can = state.profiles.filter(p => ['ready_email', 'ready_dm', 'needs_contact', 'revoked'].includes(p.next));
+  const sel = $('inv-vehicle');
+  sel.innerHTML = can.length
+    ? can.map(p => '<option value="' + esc(p.vehicle_id) + '">' + esc(p.vehicle || 'Vehicle') + (p.creator_name ? ' · ' + esc(p.creator_name) : '') + '</option>').join('')
+    : '<option value="">No profile is waiting for an invite</option>';
+  sel.disabled = !can.length;
+  $('btn-send').disabled = !can.length;
+}
+
+async function refresh() {
+  const { status, res } = await call({ action: 'list' });
+  if (status === 401 || status === 403) { $('inv').hidden = true; return false; }
+  if (!res.ok) { showMsg(why(res)); return true; }
+  state = res;
+  $('inv').hidden = false;
+  render();
+  return true;
+}
+
+function showPaste(p, res, which) {
+  paste = { claim_id: res.claim_id, which };
+  $('paste-who').textContent = (p ? (p.vehicle || 'Vehicle') : 'Vehicle') + (p && p.social_handle ? ' · @' + String(p.social_handle).replace(/^@/, '') + (p.social_platform ? ' on ' + p.social_platform : '') : '');
+  $('paste-text').value = res.dm_text || res.claim_url || '';
+  $('box-paste').hidden = false;
+  $('box-paste').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function closePaste() { paste = null; $('paste-text').value = ''; $('box-paste').hidden = true; }
+
+$('btn-copy').addEventListener('click', async () => {
+  const t = $('paste-text');
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (e) { t.focus(); t.select(); try { document.execCommand('copy'); } catch (e2) {} }
+  $('btn-copy').textContent = 'Copied';
+  setTimeout(() => { $('btn-copy').textContent = 'Copy message'; }, 1600);
+});
+$('btn-paste-close').addEventListener('click', () => {
+  if (confirm('Close this message? Its link cannot be shown again. A new one can be made from the list.')) closePaste();
+});
+$('btn-paste-sent').addEventListener('click', async () => {
+  if (!paste) return;
+  clearMsg();
+  $('btn-paste-sent').disabled = true;
+  const { res } = await call({ action: 'mark_dm', claim_id: paste.claim_id, which: paste.which });
+  $('btn-paste-sent').disabled = false;
+  if (!res.ok) return showMsg(why(res));
+  closePaste();
+  showMsg('Marked as sent.', 'success');
+  refresh();
+});
+
+async function preview(p) {
+  const { res } = await call({ action: 'preview', vehicle_id: p.vehicle_id, name: p.creator_name || '' });
+  if (!res.ok) return showMsg(why(res));
+  $('pv-who').textContent = p.vehicle || 'Vehicle';
+  $('pv-from').textContent = 'From: ' + (res.from || '');
+  $('pv-subject').textContent = 'Subject: ' + ((res.invite && res.invite.subject) || '');
+  $('pv-frame').srcdoc = (res.invite && res.invite.html) || '';
+  $('pv-dm').textContent = res.dm_first || '';
+  $('pv-last-subject').textContent = 'Subject: ' + ((res.last && res.last.subject) || '');
+  $('pv-last').textContent = (res.last && res.last.text) || '';
+  $('box-preview').hidden = false;
+  $('box-preview').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+$('btn-pv-close').addEventListener('click', () => { $('pv-frame').srcdoc = ''; $('box-preview').hidden = true; });
+
+// One press on a profile row.
+async function act(name, p, btn) {
+  const inv = p.invite || {};
+  const veh = p.vehicle || 'this profile';
+  if (name === 'preview') return preview(p);
+
+  if (name === 'send_email') {
+    if (!confirm('Send the invite email for ' + veh + ' to ' + p.contact_email + ' now?')) return;
+    const { status, res } = await call({ action: 'create', vehicle_id: p.vehicle_id, channel: 'email', name: p.creator_name || '' });
+    if (res.ok) showMsg('Invite sent to ' + p.contact_email + '.', 'success');
+    else showMsg((status === 502 || status === 503) && res.claim_id ? 'The invite was saved but the email did not go. Use Send again on its row.' : why(res));
+    return refresh();
+  }
+  if (name === 'new_dm' || name === 'reinvite') {
+    const byEmail = name === 'reinvite' && inv.channel === 'email' && (inv.invited_email || p.contact_email);
+    if (byEmail && !confirm('Send a new invite email for ' + veh + ' to ' + byEmail + ' now?')) return;
+    const { res } = await call({ action: 'create', vehicle_id: p.vehicle_id, channel: byEmail ? 'email' : 'dm', email: byEmail || '', name: p.creator_name || '' });
+    if (!res.ok) { showMsg(why(res)); return refresh(); }
+    if (res.channel === 'dm') showPaste(p, res, 'dm'); else showMsg('Invite sent to ' + byEmail + '.', 'success');
+    return refresh();
+  }
+  if (name === 'dm_link' || name === 'dm_last') {
+    const { res } = await call({ action: 'dm_link', claim_id: inv.id });
+    if (!res.ok) { showMsg(why(res)); return refresh(); }
+    showPaste(p, res, name === 'dm_last' ? 'last' : 'dm');
+    return refresh();
+  }
+  if (name === 'renew') {
+    const email = inv.channel === 'email';
+    if (email && !confirm('Send ' + veh + ' a fresh 30-day link at ' + (inv.invited_email || 'the address on file') + ' now?')) return;
+    const { res } = await call({ action: 'renew', claim_id: inv.id });
+    if (!res.ok) { showMsg(why(res)); return refresh(); }
+    if (email) showMsg('Sent again with a fresh 30-day link.', 'success'); else showPaste(p, res, 'dm');
+    return refresh();
+  }
+  if (name === 'revoke') {
+    if (!confirm('Withdraw the invite for ' + veh + '? Its links stop working.')) return;
+    const { res } = await call({ action: 'revoke', claim_id: inv.id });
+    showMsg(res.ok ? 'Invite withdrawn.' : why(res), res.ok ? 'success' : 'error');
+    return refresh();
+  }
+  if (name === 'archive' || name === 'do_not_contact') {
+    const ask = name === 'archive'
+      ? 'Archive ' + veh + '? Its page stops opening and any open invite is closed. It can be brought back.'
+      : 'Mark ' + veh + ' as do not contact? Any open invite is closed and no more messages go out.';
+    if (!confirm(ask)) return;
+    const { res } = await call({ action: name, vehicle_id: p.vehicle_id });
+    showMsg(res.ok ? (name === 'archive' ? 'Archived.' : 'Marked do not contact.') : why(res), res.ok ? 'success' : 'error');
+    return refresh();
+  }
+  if (name === 'unarchive') {
+    const { res } = await call({ action: 'unarchive', vehicle_id: p.vehicle_id });
+    showMsg(res.ok ? 'Brought back.' : why(res), res.ok ? 'success' : 'error');
+    return refresh();
+  }
+}
+
+$('inv-list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const p = byId(b.dataset.v);
+  if (!p) return;
+  clearMsg();
+  b.disabled = true;
+  try { await act(b.dataset.act, p, b); } finally { b.disabled = false; }
+});
+$('inv-filter').addEventListener('change', render);
+
+$('btn-wave').addEventListener('click', async () => {
+  clearMsg();
+  const n = Number($('btn-wave').dataset.n || 0);
+  if (!n) return;
+  if (!confirm('Send the invite email to ' + n + (n === 1 ? ' owner' : ' owners') + ' now? Each one gets one email from founder@buildbio.app.')) return;
+  const btn = $('btn-wave');
+  btn.disabled = true; btn.classList.add('loading');
+  const { res } = await call({ action: 'send_wave', limit: n });
+  btn.classList.remove('loading');
+  if (res.ok) {
+    const failed = (res.results || []).filter(r => !r.ok).length;
+    showMsg(res.sent + (res.sent === 1 ? ' invite' : ' invites') + ' sent.' + (failed ? ' ' + failed + ' did not go; see the list.' : '') + (res.left_ready ? ' ' + res.left_ready + ' more are ready for next week.' : ''), failed ? 'error' : 'success');
+  } else showMsg(why(res));
+  refresh();
+});
+
+$('form-invite').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMsg();
+  const p = byId($('inv-vehicle').value);
+  const email = $('inv-email').value.trim();
+  const name = $('inv-name').value.trim();
+  if (!p) return showMsg('Pick a profile first.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg('Enter a valid email, or leave it empty.');
+  if (email && !confirm('Send the invite email for ' + (p.vehicle || 'this profile') + ' to ' + email + ' now?')) return;
+  const btn = $('btn-send');
+  btn.disabled = true; btn.classList.add('loading');
+  const { status, res } = await call({ action: 'create', vehicle_id: p.vehicle_id, channel: email ? 'email' : 'dm', email, name: name || p.creator_name || '' });
+  btn.disabled = false; btn.classList.remove('loading');
+  if (res.ok && res.channel === 'dm') { showPaste(p, res, 'dm'); }
+  else if (res.ok) { showMsg('Invite sent to ' + email + '.', 'success'); $('inv-email').value = ''; $('inv-name').value = ''; }
+  else showMsg((status === 502 || status === 503) && res.claim_id ? 'The invite was saved but the email did not go. Use Send again on its row.' : why(res));
+  refresh();
+});
+
+(async () => {
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  if (!session) return;   // show nothing
+  refresh();
+})();
+</script>
+</body>
+</html>
