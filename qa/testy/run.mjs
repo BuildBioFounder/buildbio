@@ -130,6 +130,141 @@ async function visitorHalf(browser) {
     assert(invalid && page.url() === before, 'an empty sign-up was not refused');
   });
   await ctx.close();
+  await formStates(browser);
+}
+
+// Every state of every public form (designer session 2026-12-31). Nothing here reaches the backend:
+// each check runs in its own browser with every send to the database and to /api/waitlist caught and
+// thrown away, so an empty, hostile or doubled submit is measured without anything being saved or emailed.
+const FORM_PAGES = ['/contact', '/login', '/signup', '/password-reset', '/password-reset-confirm', '/pricing', '/shop', '/search', '/start'];
+const PHONE = { viewport: { width: 360, height: 800 }, userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S921U) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 testy-bot/1' };
+const SENDS = /supabase\.co\/(auth|rest|functions)\/|\/api\/waitlist/;
+
+async function sealedPage(browser, { holdMs = 0 } = {}) {
+  const ctx = await browser.newContext(PHONE);
+  const sent = [];
+  await ctx.route('**/*', async route => {
+    const req = route.request();
+    if (SENDS.test(req.url()) && req.method() !== 'GET' && req.method() !== 'OPTIONS') {
+      sent.push(req.method() + ' ' + req.url().replace(/\?.*/, '').replace(/^https?:\/\/[^/]+/, ''));
+      if (holdMs) await sleep(holdMs);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  const page = await ctx.newPage();
+  return { ctx, page, sent };
+}
+
+async function formStates(browser) {
+  console.log('\nForms');
+  // 1. Every box is phone-ready: has a name a screen reader can say, text of 16px or more (smaller
+  //    makes phones zoom in on tap), 44px tall, and the email keyboard for an email address.
+  for (const p of FORM_PAGES) await check('form-fields' + p, 'Every box on ' + p + ' is phone-ready (named, 16px text, 44px tall, right keyboard)', 'medium', async () => {
+    const { ctx, page } = await sealedPage(browser);
+    try {
+      await page.goto(SITE + p, { waitUntil: 'load', timeout: 30000 }); await sleep(900);
+      for (const b of await page.locator('.tier-notify-btn').all()) await b.click().catch(() => {});
+      await sleep(300);
+      const bad = await page.evaluate(() => {
+        const out = [];
+        const shown = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0'; };
+        const name = el => el.id || el.name || el.className || el.tagName;
+        for (const el of document.querySelectorAll('input, textarea, select')) {
+          const t = (el.getAttribute('type') || el.tagName).toLowerCase();
+          if (['hidden', 'file', 'checkbox', 'radio', 'submit', 'button'].includes(t) || el.getAttribute('aria-hidden') === 'true' || el.tabIndex < 0 || !shown(el)) continue;
+          const n = name(el);
+          const labelled = (el.labels && el.labels.length) || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.title;
+          if (!labelled) out.push(n + ': no label (placeholder only)');
+          const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 16) out.push(n + ': text ' + fs + 'px');
+          const h = el.getBoundingClientRect().height; if (h < 43.5 && el.tagName !== 'TEXTAREA') out.push(n + ': ' + Math.round(h) + 'px tall');
+          const emailish = /e-?mail/i.test(el.id + ' ' + (el.name || '') + ' ' + (el.placeholder || ''));
+          if (emailish && t !== 'email') out.push(n + ': email box without the email keyboard');
+          if ((emailish || t === 'password') && !el.getAttribute('autocomplete')) out.push(n + ': no autocomplete');
+        }
+        for (const b of document.querySelectorAll('form button[type=submit], form button:not([type])')) {
+          if (!shown(b)) continue; const h = b.getBoundingClientRect().height; if (h < 43.5) out.push('button "' + b.textContent.trim().slice(0, 30) + '": ' + Math.round(h) + 'px tall');
+        }
+        return out;
+      });
+      assert(!bad.length, bad.slice(0, 8).join('; '));
+    } finally { await ctx.close(); }
+  });
+
+  // 2. An empty form is refused on the page, with a message, and nothing is sent.
+  const EMPTY = [
+    { p: '/login', submit: '#btn-login' },
+    { p: '/password-reset', submit: '#btn-reset' },
+    { p: '/contact', submit: '.form-submit', doneSel: '#formSuccess.show' },
+    { p: '/pricing', open: '.tier-notify-btn[data-tier=plus]', submit: '#notify-plus .tn-submit' },
+    { p: '/shop', submit: '#merchBtn' },
+  ];
+  for (const f of EMPTY) await check('form-empty' + f.p, 'An empty form on ' + f.p + ' is refused with a message and sends nothing', 'medium', async () => {
+    const { ctx, page, sent } = await sealedPage(browser);
+    try {
+      await page.goto(SITE + f.p, { waitUntil: 'load', timeout: 30000 }); await sleep(900);
+      if (f.open) { await page.click(f.open); await sleep(300); }
+      const before = page.url();
+      await page.click(f.submit, { timeout: 5000 }); await sleep(1500);
+      const r = await page.evaluate(doneSel => ({
+        invalid: !!document.querySelector('form :invalid:focus, form :invalid'),
+        said: [...document.querySelectorAll('#msg, .msg, .tn-err, #merchErr, [role=alert], .error, .form-error')].some(e => e.offsetParent && e.textContent.trim().length > 3),
+        native: [...document.querySelectorAll('form input, form textarea')].some(e => e.validationMessage),
+        faked: doneSel ? !!document.querySelector(doneSel) : false,
+      }), f.doneSel || null);
+      assert(!sent.length, 'an empty form was sent: ' + sent.join(', '));
+      assert(!r.faked, 'the page showed its "sent" screen for an empty form');
+      assert(page.url() === before, 'the page moved on to ' + page.url());
+      assert(r.said || r.native, 'nothing told the visitor what is missing');
+    } finally { await ctx.close(); }
+  });
+
+  // 3. A double tap on a sign-up button sends once. The send is held for 3 seconds, then dropped.
+  const DOUBLE = [
+    { p: '/pricing', open: '.tier-notify-btn[data-tier=apex]', email: '#notify-apex-email', submit: '#notify-apex .tn-submit' },
+    { p: '/shop', email: '#merchEmail', tick: '#merchConsent', submit: '#merchBtn' },
+  ];
+  for (const f of DOUBLE) await check('form-double' + f.p, 'Tapping Send twice on ' + f.p + ' sends one sign-up, not two', 'medium', async () => {
+    const { ctx, page, sent } = await sealedPage(browser, { holdMs: 3000 });
+    try {
+      await page.goto(SITE + f.p, { waitUntil: 'load', timeout: 30000 }); await sleep(900);
+      if (f.open) { await page.click(f.open); await sleep(300); }
+      await page.fill(f.email, 'testy-double@example.invalid'); if (f.tick) await page.check(f.tick);
+      await page.click(f.submit); await page.click(f.submit, { force: true, timeout: 1500 }).catch(() => {}); await sleep(3800);
+      assert(sent.length === 1, sent.length + ' sends for one sign-up');
+      const msg = await page.evaluate(() => [...document.querySelectorAll('.tn-err, #merchErr')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(' '));
+      assert(msg.length > 5, 'a failed send showed no message');
+    } finally { await ctx.close(); }
+  });
+
+  // 4. Hostile text typed into search, or planted in a search link, shows as text and never runs.
+  await check('form-hostile-search', 'Code typed into search shows as plain text and does not run', 'high', async () => {
+    const { ctx, page } = await sealedPage(browser);
+    const evil = '"><img src=x onerror="window.__testy=1"><b id=testy-bold>x</b>';
+    try {
+      const hits = [];
+      for (const k of ['q', 'who', 'part', 'color', 'category']) {
+        await page.goto(SITE + '/search?' + k + '=' + encodeURIComponent(evil), { waitUntil: 'load', timeout: 30000 }); await sleep(1500);
+        const r = await page.evaluate(() => ({ ran: !!window.__testy, tag: !!document.getElementById('testy-bold') || [...document.images].some(i => i.getAttribute('src') === 'x') }));
+        if (r.ran || r.tag) hits.push(k + (r.ran ? ' (ran)' : ' (became page code)'));
+      }
+      await page.goto(SITE + '/search', { waitUntil: 'load' }); await sleep(800);
+      await page.fill('#searchInput', evil); await page.press('#searchInput', 'Enter'); await sleep(1500);
+      const typed = await page.evaluate(() => !!window.__testy || !!document.getElementById('testy-bold'));
+      if (typed) hits.push('typed into the search box');
+      assert(!hits.length, 'search link parameters turned into page code: ' + hits.join(', '));
+    } finally { await ctx.close(); }
+  });
+
+  // 5. One password rule. The reset screen must not accept a password that sign-up would refuse,
+  //    and must say the same minimum.
+  await check('form-password-rule', 'The password-reset screen asks for the same password as sign-up', 'medium', async () => {
+    const [up, reset] = await Promise.all(['/signup', '/password-reset-confirm'].map(async p => (await fetch(SITE + p)).text()));
+    const min = html => { const m = html.match(/at least (\d+) characters/i) || html.match(/min\.? ?(\d+) characters/i); return m ? +m[1] : null; };
+    const a = min(up), b = min(reset);
+    assert(a && b, 'could not read the minimum on ' + (a ? 'the reset screen' : 'sign-up'));
+    assert(a === b, 'sign-up asks for at least ' + a + ' characters with upper, lower, number and symbol; the reset screen accepts ' + b);
+  });
 }
 
 async function signedIn(browser, label, { fresh }) {
