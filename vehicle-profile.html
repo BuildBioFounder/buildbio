@@ -342,8 +342,15 @@ function initials(first, last, username) {
   return 'BB';
 }
 
+// Tells search engines to skip this page.
+function addNoindex() {
+  const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
+  document.head.appendChild(robots);
+}
+
 (async () => {
   if (!vehicleId) {
+    addNoindex();
     document.getElementById('content').innerHTML = '<div class="loading-state">No vehicle specified. <a href="/" class="home-tap" style="color:var(--orange)">Go home</a></div>';
     return;
   }
@@ -352,6 +359,7 @@ function initials(first, last, username) {
   const { data: build, error: vErr } = await sb.rpc('get_build', { p_id: vehicleId });
   const v = build && build.vehicle;
   if (vErr || !v) {
+    if (!vErr) addNoindex();   // the build is gone; a failed lookup must not hide a real build from search
     document.getElementById('content').innerHTML = '<div class="loading-state">Vehicle not found. <a href="/" class="home-tap" style="color:var(--orange)">Go home</a></div>';
     return;
   }
@@ -386,8 +394,7 @@ function initials(first, last, username) {
   // A build is listed only when it is Public AND has a main photo (founder 2026-12-27). Its own QR opens either way.
   const isListed = v.garage_visibility === 'public' && !!v.primary_photo;
   if (!isListed || v.vehicle_status === 'stolen') {
-    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
-    document.head.appendChild(robots);
+    addNoindex();
   }
 
   // Only what the owner typed for the public (R2, ledger 1636). Blank "Owned by" falls back to the username, never to the account's real name.

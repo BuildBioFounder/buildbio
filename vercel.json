@@ -3,7 +3,7 @@
   "rewrites": [
     { "source": "/v/:pid", "destination": "/api/v/:pid" },
     { "source": "/sitemap-builds.xml", "destination": "/api/sitemap-builds" },
-    { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" },
+    { "source": "/:page((?!404)[a-z0-9-]+)", "destination": "/:page.html" },
     { "source": "/vehicle/:page([a-z0-9-]+)", "destination": "/vehicle/:page.html" },
     { "source": "/vehicle/mod/:page([a-z0-9-]+)", "destination": "/vehicle/mod/:page.html" },
     { "source": "/:user([A-Za-z0-9_-]+)/:build([A-Za-z0-9-]+)", "destination": "/api/b?u=:user&s=:build" }
