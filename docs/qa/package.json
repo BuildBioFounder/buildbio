@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "QA scripts run by .github/workflows/qa-site-checks.yml. The k6 script is an ES module; this file tells Node (the CI syntax check) to parse it as one."
+}
