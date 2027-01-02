@@ -801,7 +801,8 @@ usernameInput.addEventListener('input', () => {
   usernameHint.textContent = 'Checking availability...';
   usernameHint.className = 'field-hint checking';
   usernameTimer = setTimeout(async () => {
-    const { data, error } = await sb.from('public_profiles').select('username').ilike('username', val).limit(1);
+    const { data: free, error } = await sb.rpc('username_available', { p_username: val });
+    const data = free === false ? [1] : [];   // the database answers yes or no; the list of names is not readable (ledger 1780)
     if (error) { usernameHint.textContent = ''; return; }
     // Same wording rule as every text box (ledger 1656, 1668). The database refuses it too.
     const { data: clean } = await sb.rpc('text_is_clean', { p_text: val });
@@ -841,7 +842,7 @@ function friendlyAuth(error) {
 async function usernameProblem(username) {
   try {
     const [{ data: taken, error: e1 }, { data: clean, error: e2 }] = await Promise.all([
-      sb.from('public_profiles').select('username').ilike('username', username).limit(1),
+      sb.rpc('username_available', { p_username: username }).then(r => ({ data: r.data === false ? [1] : [], error: r.error })),
       sb.rpc('text_is_clean', { p_text: username })
     ]);
     if (!e2 && clean === false) return 'Please choose a different username.';
