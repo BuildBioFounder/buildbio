@@ -405,6 +405,9 @@ function initials(first, last, username) {
   // Check if current user is owner
   const { data: { session } } = await sb.auth.getSession();
   const isOwner = session && session.user.id === v.owner_id;
+  // An owner's own visit never counts as a scan (founder 2027-01-01, ledger 1770). The link resolver has already
+  // written the scan row; this relabels that one row so no count includes it.
+  if (isOwner && new URLSearchParams(location.search).get('qr') === '1') sb.rpc('mark_own_scan', { p_vehicle: v.id }).then(() => {}, () => {});
 
   if (isOwner) {
     document.getElementById('nav-login').hidden = true;

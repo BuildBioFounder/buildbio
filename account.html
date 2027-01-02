@@ -620,10 +620,12 @@ function showMsg(text, type = 'error') {
         <div class="vehicle-actions">
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View</a>
           <a href="vehicle-profile.html?id=${encodeURIComponent(v.id)}#mods" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">View Mods</a>
+          <button type="button" class="btn btn-ghost ved-open" data-vid="${esc(v.id)}" style="font-size:12px;padding:6px 12px;">Edit Details</button>
           <a href="/vehicle/mod/new.html?vehicle=${encodeURIComponent(v.id)}" class="btn btn-primary" style="font-size:12px;padding:6px 12px;">+ Add Mod</a>
         </div>
         <button type="button" class="btn btn-ghost qr-toggle" data-vid="${esc(v.id)}" data-pid="${esc(v.vehicle_public_id || "")}" data-label="${esc(v.year)}-${esc(v.make)}-${esc(v.model)}" style="font-size:12px;padding:6px 12px;">View My Build's QR Code</button>
         <div class="qr-panel" hidden></div>
+        <div class="ved" data-vid="${esc(v.id)}" hidden></div>
         <div class="vp" data-vid="${esc(v.id)}">
           <div class="vp-thumb">${v.primary_photo ? '<img src="' + esc(safeUrl(v.primary_photo)) + '" alt="Main photo of this build">' : 'No photo yet'}</div>
           <button type="button" class="btn ${v.primary_photo ? 'btn-ghost' : 'btn-primary'} vp-btn">${v.primary_photo ? 'Change photo' : 'Add photo'}</button>
@@ -675,6 +677,59 @@ document.querySelectorAll('input[data-sx]').forEach(input => {
 });
 
 // Save profile
+// Edit build details: year, make, model, trim, color, nickname. One correction every 30 days, and the member is told
+// so after editing and before anything is saved (founder 2027-01-01, ledger 1771). The database enforces the limit.
+(function () {
+  const F = [['year', 'Year', 4], ['make', 'Make', 40], ['model', 'Model', 60], ['trim', 'Trim', 60], ['color', 'Color', 40], ['nickname', 'Nickname', 40]];
+  const nice = d => new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  const ist = 'width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#1c1c1c;color:inherit;font:inherit;font-size:15px';
+  document.addEventListener('click', async e => {
+    const open = e.target.closest('.ved-open');
+    if (open) {
+      const box = document.querySelector('.ved[data-vid="' + open.dataset.vid + '"]'); if (!box) return;
+      if (!box.hidden) { box.hidden = true; return; }
+      box.hidden = false; box.innerHTML = '<p style="font-size:13px;opacity:.8;margin:12px 0">Loading...</p>';
+      const { data: st, error } = await sb.rpc('vehicle_details_edit_status', { p_vehicle: open.dataset.vid });
+      if (error || !st) { box.innerHTML = '<p style="font-size:13px;margin:12px 0;color:#E85D2C">Could not load your build details. Please try again.</p>'; return; }
+      if (!st.can_edit) { box.innerHTML = '<p style="font-size:13.5px;line-height:1.5;margin:12px 0">Build details can be changed once every 30 days. You can edit these again on <strong>' + esc(nice(st.next_edit_at)) + '</strong>.</p>'; return; }
+      box.innerHTML = '<div style="margin:14px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'
+        + F.map(([k, label, max]) => '<label style="font-size:12px;opacity:.85">' + label + '<input class="ved-in" data-k="' + k + '" maxlength="' + max + '" value="' + esc(st[k] || '') + '" autocomplete="off" style="' + ist + ';margin-top:4px"' + (k === 'year' ? ' inputmode="numeric"' : '') + '></label>').join('')
+        + '</div><div class="ved-step1" style="margin-top:10px"><button type="button" class="btn btn-primary ved-review" style="font-size:13px;padding:8px 16px">Review Changes</button> <button type="button" class="btn btn-ghost ved-cancel" style="font-size:13px;padding:8px 16px">Cancel</button></div>'
+        + '<div class="ved-step2" hidden style="margin-top:12px;padding:12px 14px;border:1px solid #E85D2C;border-radius:10px"><p style="font-size:13.5px;line-height:1.5;margin:0 0 10px"><strong>Before you save:</strong> build details can be changed once every 30 days. After saving, your next change opens on <strong>' + esc(nice(Date.now() + 30 * 864e5)) + '</strong>. Please check everything is accurate.</p><button type="button" class="btn btn-primary ved-save" style="font-size:13px;padding:8px 16px">Save Details</button> <button type="button" class="btn btn-ghost ved-back" style="font-size:13px;padding:8px 16px">Keep Editing</button></div>'
+        + '<p class="ved-msg" role="status" aria-live="polite" style="font-size:13px;margin:10px 0 0;min-height:1em"></p>';
+      return;
+    }
+    const box = e.target.closest('.ved'); if (!box) return;
+    const msg = t => { box.querySelector('.ved-msg').textContent = t; };
+    const val = k => box.querySelector('.ved-in[data-k="' + k + '"]').value.trim().replace(/\s+/g, ' ');
+    if (e.target.closest('.ved-cancel')) { box.hidden = true; return; }
+    if (e.target.closest('.ved-back')) { box.querySelector('.ved-step2').hidden = true; box.querySelector('.ved-step1').hidden = false; box.querySelectorAll('.ved-in').forEach(i => i.disabled = false); msg(''); return; }
+    if (e.target.closest('.ved-review')) {
+      if (!/^\d{4}$/.test(val('year'))) return msg('Enter the year as four digits.');
+      if (val('make').length < 2 || !val('model')) return msg('Make and model are required.');
+      if (F.some(([k]) => /[<>]/.test(val(k)))) return msg('Please remove the < and > characters.');
+      msg(''); box.querySelectorAll('.ved-in').forEach(i => i.disabled = true);
+      box.querySelector('.ved-step1').hidden = true; box.querySelector('.ved-step2').hidden = false; return;
+    }
+    const save = e.target.closest('.ved-save');
+    if (save) {
+      save.disabled = true; save.textContent = 'Saving...';
+      const { error } = await sb.rpc('update_vehicle_details', { p_vehicle: box.dataset.vid, p_year: val('year'), p_make: val('make'), p_model: val('model'), p_trim: val('trim') || null, p_color: val('color') || null, p_nickname: val('nickname') || null });
+      if (error) {
+        const m = error.message || ''; console.warn('details save refused:', m);
+        save.disabled = false; save.textContent = 'Save Details';
+        return msg(/EDIT_LOCKED/.test(m) ? 'These details were changed in the last 30 days and cannot be changed again yet.'
+          : /BLOCKED_WORDS/.test(m) ? 'Please remove the offensive language to save this.'
+          : /BAD_YEAR/.test(m) ? 'That year does not look right. Please check it.'
+          : /BAD_MAKE_MODEL|text_len/.test(m) ? 'One of the fields is too short or too long. Please check and try again.'
+          : /JWT|authentication required/i.test(m) ? 'Your sign-in has expired. Sign in again, then save.'
+          : 'Could not save your changes. Please try again.');
+      }
+      msg('Saved. Reloading...'); setTimeout(() => location.reload(), 900);
+    }
+  });
+})();
+
 document.getElementById('form-profile').addEventListener('submit', async e => {
   e.preventDefault();
   const sx = {};
