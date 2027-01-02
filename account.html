@@ -782,20 +782,33 @@ document.getElementById('form-profile').addEventListener('submit', async e => {
   showMsg('Profile updated.', 'success');
 });
 
+const PW_RULE = 'Password must be at least 10 characters and include an uppercase letter, a lowercase letter, a number and a symbol.';
+// What the sign-in service refuses, in plain words. The raw message goes to the console only.
+function friendlyPw(error) {
+  const m = (error && error.message) || '';
+  const code = (error && error.code) || '';
+  console.warn('password change refused:', code, m);
+  if (code === 'same_password' || /different from the old/i.test(m)) return 'That is already your password. Choose a new one.';
+  if (code === 'weak_password' || /password should|weak password/i.test(m)) return PW_RULE;
+  if (code === 'session_not_found' || code === 'session_expired' || /session/i.test(m)) return 'You have been signed out. Sign in again, then change your password.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No connection. Check your signal and try again.';
+  return 'Something went wrong on our side. Please try again in a moment.';
+}
+
 // Change password
 document.getElementById('form-pw').addEventListener('submit', async e => {
   e.preventDefault();
   const pw = document.getElementById('f-pw').value;
   const pw2 = document.getElementById('f-pw2').value;
   // Same policy as signup (ledger 1317): 10+ with upper, lower, number and symbol.
-  if (!pw || pw.length < 10 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw) || !/[^A-Za-z0-9]/.test(pw)) return showMsg('Password must be at least 10 characters and include an uppercase letter, a lowercase letter, a number and a symbol.');
+  if (!pw || pw.length < 10 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw) || !/[^A-Za-z0-9]/.test(pw)) return showMsg(PW_RULE);
   if (pw !== pw2) return showMsg('Passwords do not match.');
 
   const btn = document.getElementById('btn-pw');
   btn.disabled = true;
   const { error } = await sb.auth.updateUser({ password: pw });
   btn.disabled = false;
-  if (error) return showMsg(error.message);
+  if (error) return showMsg(friendlyPw(error));
   showMsg('Password updated.', 'success');
   document.getElementById('f-pw').value = '';
   document.getElementById('f-pw2').value = '';
