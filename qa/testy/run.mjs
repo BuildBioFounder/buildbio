@@ -577,6 +577,87 @@ async function searchEngineHalf(browser) {
   await ctx.close();
 }
 
+// Brand shades (TESTY designer, 2027-01-02). Ledger 1754, founder's words: "Our Colors are our colors, they do not stray to
+// different shades due to environment or design. Whatever the shade is on record, keep it, lock it, final decision."
+// On record: BB Orange #E85D2C and Olive Green #5C6B3A. #D85A30 is retired; #7A8C50 ("olive light") is the off-record shade
+// the ledger names. These checks look at what a phone actually paints (every element's text, fill, border and gradient
+// colour, after all styles are applied) and at the colour values written in the served page and its own style sheets, and
+// flag any colour that is close to a brand colour without being it. Transparency is ignored: a brand colour at half strength
+// is still the brand colour. Read-only.
+const BRAND = { orange: [232, 93, 44], olive: [92, 107, 58] };
+// A stray shade is a colour of the same hue as a brand colour (within 12 degrees on the colour wheel), clearly coloured
+// rather than grey, and close to it, but not exactly it. Greys and other hues (error red, link blue) are left alone.
+const BRAND_NEAR = 70, BRAND_HUE = 12, BRAND_CHROMA = 30;
+const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3 || h.length === 4) h = h.slice(0, 3).split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const rgbHex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+const hue = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return null;
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+function strayShade(rgb) {
+  if (Math.max(...rgb) - Math.min(...rgb) < BRAND_CHROMA) return null;
+  for (const [name, b] of Object.entries(BRAND)) {
+    const d = Math.hypot(rgb[0] - b[0], rgb[1] - b[1], rgb[2] - b[2]);
+    const dh = Math.abs(hue(rgb) - hue(b)); const hueGap = Math.min(dh, 360 - dh);
+    if (d > 0 && d <= BRAND_NEAR && hueGap <= BRAND_HUE) return name;
+  }
+  return null;
+}
+function colourLiterals(text) {
+  const out = [];
+  for (const m of text.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) out.push(hexRgb(m[0]));
+  for (const m of text.matchAll(/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/gi)) out.push([+m[1], +m[2], +m[3]]);
+  return out;
+}
+
+async function brandHalf(browser) {
+  console.log('\nBrand colours');
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  const page = await ctx.newPage();
+  const painted = new Map();   // shade -> set of pages where a phone paints it
+  let read = 0;
+  for (const p of PUBLIC_PAGES) {
+    const resp = await page.goto(SITE + p, { waitUntil: 'load', timeout: 30000 }).catch(() => null);
+    if (!resp || resp.status() !== 200) continue;
+    await sleep(700); read++;
+    const seen = await page.evaluate(() => {
+      const props = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'fill', 'stroke', 'backgroundImage', 'boxShadow', 'textShadow'];
+      const out = new Set();
+      const grab = v => { for (const m of String(v).matchAll(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/g)) out.add(m[1] + ',' + m[2] + ',' + m[3]); };
+      for (const el of document.querySelectorAll('*')) {
+        for (const pseudo of [null, '::before', '::after']) { const cs = getComputedStyle(el, pseudo); for (const k of props) grab(cs[k]); }
+      }
+      return [...out];
+    });
+    for (const s of seen) {
+      const rgb = s.split(',').map(Number); const which = strayShade(rgb); if (!which) continue;
+      const key = rgbHex(rgb) + ' (near ' + which + ')'; if (!painted.has(key)) painted.set(key, new Set()); painted.get(key).add(p);
+    }
+  }
+  await check('brand:shades', 'A phone sees brand orange and olive only in the shades on record (ledger 1754)', 'medium', async () => {
+    assert(read > 3, 'could read only ' + read + ' public pages');
+    const list = [...painted].map(([k, ps]) => k + ' on ' + ps.size + ' page(s), e.g. ' + [...ps].slice(0, 3).join(', '));
+    assert(!list.length, 'off-record shades painted: ' + list.slice(0, 6).join('; '));
+  });
+
+  await check('brand:shades-source', 'The served pages and their style sheets write brand colours only in the shades on record (ledger 1754)', 'low', async () => {
+    const written = new Map(); const sheets = new Set(); let n = 0;
+    const add = (text, where) => { for (const c of colourLiterals(text)) { const w = strayShade(c); if (!w) continue;
+      const k = rgbHex(c) + ' (near ' + w + ')'; if (!written.has(k)) written.set(k, new Set()); written.get(k).add(where); } };
+    for (const p of PUBLIC_PAGES) {
+      const r = await fetch(SITE + p).catch(() => null); if (!r || r.status !== 200) continue; n++;
+      const html = await r.text(); add(html, p);
+      for (const m of html.matchAll(/<link\b[^>]*rel\s*=\s*["']stylesheet["'][^>]*>/gi)) {
+        const h = (m[0].match(/href\s*=\s*["']([^"']+)["']/i) || [])[1]; if (!h) continue;
+        const u = new URL(h, SITE + p); if (u.origin === new URL(SITE).origin) sheets.add(u.href);
+      }
+    }
+    for (const u of sheets) { const r = await fetch(u).catch(() => null); if (r && r.ok) add(await r.text(), new URL(u).pathname); }
+    assert(n > 3, 'could read only ' + n + ' public pages');
+    const list = [...written].map(([k, ws]) => k + ' in ' + ws.size + ' place(s), e.g. ' + [...ws].slice(0, 3).join(', '));
+    assert(!list.length, 'off-record shades written: ' + list.slice(0, 6).join('; '));
+  });
+  await ctx.close();
+}
+
 // Systems audit (founder ruling 2026-12-30, ledger 1764): the site's hosting, the code repositories and the backend.
 // Read-only everywhere. Findings land in the same list as the test walk.
 async function systemsHalf() {
@@ -677,6 +758,7 @@ const browser = await chromium.launch();
 try {
   await visitorHalf(browser);
   await searchEngineHalf(browser);
+  await brandHalf(browser);
   await systemsHalf();
   if (TOKEN) {
     try { await signedIn(browser, LABEL, { fresh: false }); }
