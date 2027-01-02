@@ -99,7 +99,8 @@
     .disc-tag { display: inline-block; vertical-align: middle; font-size: 11px; line-height: 1.4; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
     .vehicle-nick .nick-txt + .disc-tag { margin-left: 8px; }
     .owner-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
-    .owner-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+    .owner-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; overflow: hidden; }
+    .owner-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .owner-name { color: var(--text-muted); font-size: 13px; }
     .stats-row { display: flex; gap: 24px; margin-bottom: 16px; }
     .stat { text-align: center; } .stat-n { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700; color: #fff; line-height: 1; } .stat-l { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
@@ -519,7 +520,7 @@ function initials(first, last, username) {
         <h1 class="vehicle-name">${esc(title)}</h1>
         ${v.nickname || discName ? '<div class="vehicle-nick">' + (v.nickname ? '<span class="nick-txt">' + esc(v.nickname) + '</span>' : '') + (discName ? '<span class="disc-tag">' + esc(discName) + '</span>' : '') + '</div>' : ''}
         <div class="owner-row">
-          <div class="owner-avatar">${esc(ini)}</div>
+          <div class="owner-avatar">${v.primary_photo ? '<img src="' + esc(safeUrl(v.primary_photo)) + '" alt="" loading="lazy">' : esc(ini)}</div>
           <span class="owner-name">${esc(ownerLine)}${basedIn ? ' &middot; Based in ' + esc(basedIn) : ''}</span>
         </div>
         <div class="stats-row">
