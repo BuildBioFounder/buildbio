@@ -442,6 +442,141 @@ async function signedIn(browser, label, { fresh }) {
   await ctx.close();
 }
 
+// What a search engine and a link preview see (TESTY designer, 2027-01-01). The visitor half reads the words a person
+// sees; this half reads the served page source, which ledger 1676 counts as published: meta descriptions, share cards,
+// structured data, comments and hidden labels. Then it checks that search engines are told the right thing about
+// every page: which to list, which to skip, and which address is the real one.
+const PROD = 'https://buildbio.app';
+const NOINDEX_PAGES = ['/login.html', '/signup.html', '/password-reset.html', '/password-reset-confirm.html', '/welcome.html',
+  '/account.html', '/vehicle/new.html', '/vehicle/mod/new.html', '/alert.html', '/vehicle-status-unavailable.html', '/404.html'];
+const decode = s => String(s || '').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function readSource(html) {
+  const head = (html.match(/<head[\s\S]*?<\/head>/i) || [''])[0];
+  const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map(m => m[0]);
+  const attr = (tag, a) => { const m = tag.match(new RegExp('\\b' + a + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')', 'i')); return m ? decode(m[1] != null ? m[1] : m[2]) : null; };
+  const meta = key => { const t = metas.find(x => (attr(x, 'name') || attr(x, 'property') || '').toLowerCase() === key); return t ? attr(t, 'content') : null; };
+  const canonTag = (head.match(/<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*>/i) || [null])[0];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const jsonld = scripts.filter(s => /ld\+json/i.test(s[1])).map(s => s[2]);
+  const codeComments = [...html.matchAll(/<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/gi)].flatMap(s =>
+    [...s[2].matchAll(/\/\*([\s\S]*?)\*\/|^\s*\/\/(.*)$/gm)].map(c => c[1] || c[2] || ''));
+  const hidden = [
+    ...['description', 'og:title', 'og:description', 'twitter:title', 'twitter:description', 'keywords'].map(k => meta(k) && k + ': ' + meta(k)),
+    ...jsonld, ...[...html.matchAll(/<!--([\s\S]*?)-->/g)].map(m => m[1]), ...codeComments,
+    ...[...html.matchAll(/\b(?:alt|title|aria-label|placeholder)\s*=\s*"([^"]*)"/gi)].map(m => decode(m[1])),
+    ...[...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/gi)].map(m => m[1]),
+  ].filter(Boolean).join(' | ').replace(/\s+/g, ' ');
+  return { title: (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1], desc: meta('description'), ogTitle: meta('og:title'),
+    ogDesc: meta('og:description'), ogImage: meta('og:image'), robots: meta('robots') || '', canonical: canonTag && attr(canonTag, 'href'), jsonld, hidden };
+}
+const sitemapLocs = async () => [...(await (await fetch(SITE + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
+const local = u => u.replace(PROD, SITE);
+
+async function searchEngineHalf(browser) {
+  console.log('\nWhat a search engine sees');
+  const locs = await sitemapLocs().catch(() => []);
+  const pages = new Map();
+  for (const u of locs) { const r = await fetch(local(u)).catch(() => null); if (r && r.status === 200) pages.set(u, readSource(await r.text())); }
+
+  await check('seo:source-copy', 'Served page source (share cards, comments, hidden labels) follows the wording rulings', 'medium', async () => {
+    assert(pages.size > 3, 'could read only ' + pages.size + ' sitemap pages');
+    const hits = [];
+    for (const [u, s] of pages) {
+      const p = new URL(u).pathname.replace(/\.html$/, '') || '/';
+      for (const rule of COPY_RULES) {
+        if (rule.skip.includes(p)) continue;
+        const i = s.hidden.search(rule.re); if (i >= 0) hits.push(p + ' (' + rule.key + '): "' + s.hidden.slice(Math.max(0, i - 40), i + 50) + '"');
+      }
+      const card = [s.desc, s.ogTitle, s.ogDesc].join(' ');
+      if (/\$\s?\d/.test(card)) hits.push(p + ' (price in the search or share text, ledger 1654): "' + card.slice(0, 90) + '"');
+    }
+    assert(!hits.length, hits.slice(0, 6).join('; '));
+  });
+
+  await check('seo:tags', 'Every listed page has a title, a search description, a share card and its own address', 'medium', async () => {
+    const bad = []; const images = new Set();
+    for (const [u, s] of pages) {
+      const p = new URL(u).pathname;
+      if (!s.title || s.title.trim().length < 6) bad.push(p + ' has no title');
+      if (!s.desc || s.desc.length < 50 || s.desc.length > 170) bad.push(p + ' search description is ' + (s.desc ? s.desc.length + ' letters' : 'missing') + ' (50 to 170 reads well)');
+      if (!s.ogTitle || !s.ogDesc || !s.ogImage) bad.push(p + ' share card is missing its ' + (!s.ogTitle ? 'title' : !s.ogDesc ? 'description' : 'picture'));
+      if (s.canonical !== u) bad.push(p + ' names ' + (s.canonical || 'no address') + ' as its real address, the sitemap says ' + u);
+      if (/noindex/i.test(s.robots)) bad.push(p + ' is in the sitemap but tells search engines to skip it');
+      for (const j of s.jsonld) { try { JSON.parse(j); } catch (e) { bad.push(p + ' structured data does not parse'); } }
+      if (s.ogImage) images.add(s.ogImage);
+    }
+    for (const img of images) { const r = await fetch(local(img)).catch(() => null); if (!r || r.status !== 200) bad.push('share picture ' + img.replace(PROD, '') + ' does not load (' + (r && r.status) + ')'); }
+    assert(pages.size === locs.length, (locs.length - pages.size) + ' sitemap pages did not load');
+    assert(!bad.length, bad.slice(0, 8).join('; '));
+  });
+
+  await check('seo:private-noindex', 'Sign-in, account and status pages tell search engines to skip them, and are not in the sitemap', 'high', async () => {
+    const bad = [];
+    for (const p of NOINDEX_PAGES) {
+      const r = await fetch(SITE + p).catch(() => null);
+      if (!r || r.status !== 200) { bad.push(p + ' did not load (' + (r && r.status) + ')'); continue; }
+      const s = readSource(await r.text());
+      if (!/noindex/i.test(s.robots) && !/noindex/i.test(r.headers.get('x-robots-tag') || '')) bad.push(p + ' has no noindex');
+      if (locs.some(u => new URL(u).pathname === p || new URL(u).pathname === p.replace(/\.html$/, ''))) bad.push(p + ' is listed in the sitemap');
+    }
+    assert(!bad.length, bad.join('; '));
+  });
+
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 testy-bot/1' });
+  const page = await ctx.newPage();
+  const robotsAfterRender = async url => { await page.goto(url, { waitUntil: 'load', timeout: 30000 }); await sleep(3500);
+    return page.evaluate(() => ({ robots: [...document.querySelectorAll('meta[name=robots]')].map(m => m.content).join(','), canonical: (document.querySelector('link[rel=canonical]') || {}).href || null, text: ((document.getElementById('content') || document.body).innerText || '').slice(0, 200) })); };
+
+  await check('seo:empty-build-noindex', 'A build page with no build, or a build that no longer exists, tells search engines to skip it', 'low', async () => {
+    const bad = [];
+    for (const [label, q] of [['with no build named', ''], ['for a build that does not exist', '?id=00000000-0000-4000-8000-000000000000']]) {
+      const r = await robotsAfterRender(SITE + '/vehicle-profile.html' + q);
+      if (!/noindex/i.test(r.robots)) bad.push('the page ' + label + ' shows "' + r.text.replace(/\s+/g, ' ').trim().slice(0, 40) + '" but has no noindex, and calls itself ' + r.canonical);
+    }
+    assert(!bad.length, bad.join('; '));
+  });
+
+  // The builds sitemap is made by the server on request and turns any database error into an empty list (api/sitemap-builds.js),
+  // so an empty list is compared with the database's own count of listed builds, read with the site's public key.
+  let builds = [];
+  await check('seo:builds-sitemap', 'The builds sitemap lists every public build, and each one opens as its own page', 'medium', async () => {
+    const r = await fetch(SITE + '/sitemap-builds.xml'); assert(r.status === 200, 'builds sitemap answered ' + r.status);
+    builds = [...(await r.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
+    const key = ((await (await fetch(SITE + '/assets/js/bb-funnel.js')).text()).match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0];
+    assert(key, 'could not find the site\'s public database key to compare with');
+    const c = await fetch('https://bicmwjtkncjkguumbidq.supabase.co/rest/v1/vehicles?select=id&garage_visibility=eq.public&primary_photo=not.is.null&vehicle_status=neq.stolen',
+      { headers: { apikey: key, Authorization: 'Bearer ' + key, Prefer: 'count=exact', Range: '0-0' } });
+    const expected = Number((c.headers.get('content-range') || '').split('/')[1]);
+    assert(Number.isFinite(expected), 'the database count could not be read (' + c.status + ')');
+    assert(builds.length === expected, 'the sitemap lists ' + builds.length + ' builds, the database has ' + expected + ' public builds with a photo');
+    const bad = [];
+    for (const u of builds.slice(0, 5)) {
+      const s = await robotsAfterRender(local(u));
+      if (/noindex/i.test(s.robots)) bad.push(u.replace(PROD, '') + ' is listed but tells search engines to skip it');
+      if (s.canonical !== u) bad.push(u.replace(PROD, '') + ' calls itself ' + s.canonical);
+    }
+    assert(!bad.length, bad.join('; '));
+  });
+
+  // A link pasted into a message is fetched by the app's preview robot. It must get the build's own card, and must not be
+  // listed by search engines. Robots are never counted as scans (api/v/[pid].js), so this check adds nothing to the scan count.
+  if (!builds.length) skip('seo:preview-card', 'A shared build link shows the build\'s own card in a message preview', 'no public build in the builds sitemap to test with');
+  else await check('seo:preview-card', 'A shared build link shows the build\'s own card in a message preview', 'medium', async () => {
+    const id = new URL(builds[0]).searchParams.get('id');
+    const key = ((await (await fetch(SITE + '/assets/js/bb-funnel.js')).text()).match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0];
+    const row = (await (await fetch('https://bicmwjtkncjkguumbidq.supabase.co/rest/v1/vehicles?select=vehicle_public_id,make,model&id=eq.' + id, { headers: { apikey: key, Authorization: 'Bearer ' + key } })).json())[0];
+    assert(row && row.vehicle_public_id, 'the listed build has no QR code address');
+    const r = await fetch(SITE + '/v/' + row.vehicle_public_id + '?src=share', { redirect: 'manual', headers: { 'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' } });
+    assert(r.status === 200, 'the preview robot got ' + r.status + ' instead of a card');
+    assert(/noindex/i.test(r.headers.get('x-robots-tag') || ''), 'the preview card can be listed by search engines');
+    const s = readSource(await r.text());
+    assert(s.ogTitle && s.ogTitle.toLowerCase().includes(String(row.model).toLowerCase()), 'the card title is "' + s.ogTitle + '", not the build');
+    const img = s.ogImage && await fetch(s.ogImage).catch(() => null);
+    assert(img && img.status === 200, 'the card picture does not load');
+  });
+  await ctx.close();
+}
+
 // Systems audit (founder ruling 2026-12-30, ledger 1764): the site's hosting, the code repositories and the backend.
 // Read-only everywhere. Findings land in the same list as the test walk.
 async function systemsHalf() {
@@ -541,6 +676,7 @@ async function anonymousReads() {
 const browser = await chromium.launch();
 try {
   await visitorHalf(browser);
+  await searchEngineHalf(browser);
   await systemsHalf();
   if (TOKEN) {
     try { await signedIn(browser, LABEL, { fresh: false }); }
